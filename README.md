@@ -7,6 +7,16 @@ Website for a dental practice: a static [Astro](https://astro.build) site with a
 - Node 24 and pnpm (version in `package.json`)
 - For the API only: Node 22, because Azure runs the functions on Node 22 and the Functions Core Tools refuse newer versions
 
+## Keeping IDs and keys out of the repository
+
+This repository is public. Enable the pre-commit hook once per clone:
+
+```bash
+git config core.hooksPath scripts/git-hooks
+```
+
+It refuses a commit that contains an Azure ID (subscription, tenant or object ID), a storage account key, or a Terraform file with real values (`*.tfvars`, `*.tfbackend`, `*.tfstate`), even one force-added past `.gitignore`. CI runs the same check (`pnpm check:sensitive`) over all tracked files.
+
 ## Checks
 
 The same five commands run in CI:

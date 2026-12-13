@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stops a commit that would put Azure IDs, storage keys or Terraform values
+# into this public repository. Enable once per clone:
+#   git config core.hooksPath scripts/git-hooks
+exec node scripts/check-sensitive.ts --staged
