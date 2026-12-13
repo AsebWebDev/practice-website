@@ -9,13 +9,7 @@ Website for a dental practice: a static [Astro](https://astro.build) site with a
 
 ## Keeping IDs and keys out of the repository
 
-This repository is public. Enable the pre-commit hook once per clone:
-
-```bash
-git config core.hooksPath scripts/git-hooks
-```
-
-It refuses a commit that contains an Azure ID (subscription, tenant or object ID), a storage account key, or a Terraform file with real values (`*.tfvars`, `*.tfbackend`, `*.tfstate`), even one force-added past `.gitignore`. CI runs the same check (`pnpm check:sensitive`) over all tracked files.
+This repository is public. `pnpm install` enables a pre-commit hook (the `prepare` script sets `core.hooksPath` to `scripts/git-hooks`). It refuses a commit that contains an Azure ID (subscription, tenant or object ID), a storage account key, or a Terraform file with real values (`*.tfvars`, `*.tfbackend`, `*.tfstate`), even one force-added past `.gitignore`. CI runs the same check (`pnpm check:sensitive`) over all tracked files. GitHub secret scanning with push protection is enabled as well and refuses pushes that contain known secret formats, such as storage keys, from any machine.
 
 ## Checks
 
