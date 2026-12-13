@@ -40,3 +40,5 @@ CLAUDE.md
 # playwright output
 /blob-report/
 /playwright/.cache/
+*.tfbackend
+!*.tfbackend.example

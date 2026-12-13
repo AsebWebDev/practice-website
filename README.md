@@ -55,12 +55,13 @@ Opening hours and notices are edited on `/pflege/` and stored in Azure Table Sto
 
 ```bash
 cd infra
-cp terraform.tfvars.example terraform.tfvars   # fill in; the file is ignored by git
-terraform init
+cp terraform.tfvars.example terraform.tfvars          # fill in; ignored by git
+cp backend.tfbackend.example prod.tfbackend          # fill in; ignored by git
+terraform init -backend-config=prod.tfbackend
 terraform plan -out=site.tfplan
 terraform apply site.tfplan
 ```
 
-Plan again right before every apply. The state file holds the storage key and the deployment token, so it never goes into the repository.
+Plan again right before every apply. The state lives in a storage account in the practice's subscription (with versioning), created once by hand, because the storage for the state cannot be described in the state it holds. It contains the storage key and the deployment token, so it never goes into the repository. The budget amount is a variable (`budget_amount`).
 
 Static Web Apps exists in few regions, and West Europe only accepts tenants that are new to it after a request to Microsoft support. `static_web_app_location` can point elsewhere until that is settled.
