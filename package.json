@@ -18,7 +18,8 @@
     "test:e2e": "playwright test",
     "fetch-content": "node scripts/fetch-content.ts",
     "check:sensitive": "node scripts/check-sensitive.ts",
-    "prepare": "git config core.hooksPath scripts/git-hooks"
+    "prepare": "git config core.hooksPath scripts/git-hooks",
+    "build:api-deploy": "node scripts/prepare-api-deploy.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

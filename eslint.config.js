@@ -4,7 +4,7 @@ import astro from 'eslint-plugin-astro';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['dist/', '.astro/', 'api/dist/'] },
+  { ignores: ['dist/', '.astro/', 'api/dist/', 'api-deploy/'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   astro.configs.recommended,
