@@ -42,3 +42,6 @@ CLAUDE.md
 /playwright/.cache/
 *.tfbackend
 !*.tfbackend.example
+
+# api bundle prepared for upload to Azure
+/api-deploy/

@@ -1,0 +1,56 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [main]
+  # Every night, so the content built into the HTML follows what the
+  # practice saved on the editing page.
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancel a deployment halfway; a newer run waits for the running one.
+concurrency:
+  group: azure-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Skipped until the Static Web App exists and its address is set as
+    # the repository variable AZURE_SITE_URL.
+    if: vars.AZURE_SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+      SITE_URL: ${{ vars.AZURE_SITE_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Reads the pnpm version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Puts what the practice saved into the content files before the
+      # build. Never fails the run: without an answer the files stay.
+      - run: pnpm fetch-content
+        env:
+          CONTENT_URL: ${{ vars.AZURE_SITE_URL }}/api/content
+
+      - run: pnpm build
+      - run: pnpm build:api-deploy
+
+      - run: sh scripts/deploy-azure.sh
+        env:
+          SWA_DEPLOYMENT_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_TOKEN }}
