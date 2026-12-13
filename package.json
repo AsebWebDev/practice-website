@@ -16,7 +16,9 @@
     "typecheck": "astro check",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "fetch-content": "node scripts/fetch-content.ts"
+    "fetch-content": "node scripts/fetch-content.ts",
+    "check:sensitive": "node scripts/check-sensitive.ts",
+    "prepare": "git config core.hooksPath scripts/git-hooks"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

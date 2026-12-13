@@ -33,6 +33,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      # Azure IDs, storage keys and Terraform values must never be public.
+      # The pre-commit hook stops them locally; this catches a clone without it.
+      - run: pnpm check:sensitive
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm lint

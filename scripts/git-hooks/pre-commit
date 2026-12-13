@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stops a commit that would put Azure IDs, storage keys or Terraform values
+# into this public repository. pnpm install enables it through the prepare
+# script in package.json.
+exec node scripts/check-sensitive.ts --staged
