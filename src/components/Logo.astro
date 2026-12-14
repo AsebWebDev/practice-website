@@ -1,41 +1,19 @@
 ---
+import { sitePath } from '../lib/paths.ts';
+
 interface Props {
-  variant: 'monogram' | 'smile';
+  class?: string;
 }
 
-// Both variants are placeholders until the practice has a real logo.
-const { variant } = Astro.props;
+const { class: className } = Astro.props;
 ---
 
-{variant === 'monogram' ? (
-  <svg
-    viewBox="0 0 48 48"
-    width="48"
-    height="48"
-    aria-hidden="true"
-    class="shrink-0"
-  >
-    <rect width="48" height="48" rx="14" class="fill-accent" />
-    <text
-      x="24"
-      y="31"
-      text-anchor="middle"
-      class="fill-on-accent font-heading text-[19px] font-semibold"
-    >
-      MS
-    </text>
-  </svg>
-) : (
-  <svg
-    viewBox="0 0 72 32"
-    width="72"
-    height="32"
-    fill="none"
-    stroke-width="4"
-    stroke-linecap="round"
-    aria-hidden="true"
-    class="stroke-accent shrink-0"
-  >
-    <path d="M6 8c12 20 48 20 60 0" />
-  </svg>
-)}
+<!-- The practice's mark: a tooth whose outline becomes a smile. The name
+     next to it is real text, so the image itself is decorative. -->
+<img
+  src={sitePath('logo-mark.svg')}
+  alt=""
+  width="424"
+  height="304"
+  class:list={['h-auto shrink-0', className]}
+/>

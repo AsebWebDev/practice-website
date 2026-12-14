@@ -89,28 +89,34 @@ test('hides a notice after its last day', async ({ page }) => {
   ).toBeHidden();
 });
 
-for (const [letter, name] of [
-  ['A', 'Frisch und klar'],
-  ['B', 'Warm und vertraut'],
-  ['C', 'Ruhig und modern'],
-]) {
-  test(`design direction ${letter} is reachable and accessible`, async ({
-    page,
-  }) => {
-    await fakeApi(page);
-    await page.goto('/');
-    await page
-      .getByRole('navigation', { name: 'Designrichtung wählen' })
-      .getByRole('link', { name: `${letter}: ${name}` })
-      .click();
+test('shows the logo, the name and the slogan at the top', async ({ page }) => {
+  await fakeApi(page);
+  await page.goto('/');
 
-    await expect(
-      page.getByRole('link', { name: `${letter}: ${name}` }),
-    ).toHaveAttribute('aria-current', 'page');
-    await expect(
-      page.getByText('Entwurf – keine echte Praxisseite.'),
-    ).toBeVisible();
-    await expectNoHorizontalScroll(page);
-    await expectNoAxeViolations(page);
-  });
-}
+  const header = page.getByRole('banner');
+  const logo = header.locator('img[src$="logo-mark.svg"]');
+
+  await expect(logo).toBeVisible();
+  // The name next to it is real text, so the image needs no text of its own.
+  await expect(logo).toHaveAttribute('alt', '');
+  expect(
+    await logo.evaluate((img: HTMLImageElement) => img.naturalWidth),
+  ).toBeGreaterThan(0);
+  await expect(
+    header.getByRole('heading', {
+      level: 1,
+      name: 'Zahnarztpraxis Maria Schuch',
+    }),
+  ).toBeVisible();
+  await expect(
+    header.getByText('Ihr Lächeln liegt uns am Herzen.'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Designrichtung wählen' }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText('Entwurf – keine echte Praxisseite.'),
+  ).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
+});
