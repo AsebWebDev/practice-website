@@ -1,33 +1,27 @@
 ---
 import { practice } from '../content';
-import type { DesignId } from '../lib/designs.ts';
 import '../styles/global.css';
 import About from './About.astro';
 import Button from './Button.astro';
 import Contact from './Contact.astro';
-import DesignSwitcher from './DesignSwitcher.astro';
 import DraftBanner from './DraftBanner.astro';
+import Favicon from './Favicon.astro';
 import Logo from './Logo.astro';
 import Notices from './Notices.astro';
 import OpeningHours from './OpeningHours.astro';
 import Section from './Section.astro';
 import Services from './Services.astro';
-
-interface Props {
-  design: DesignId;
-}
-
-const { design } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="de" data-design={design}>
+<html lang="de">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Entwurf: {practice.name}</title>
     <meta name="description" content={practice.greeting} />
     <meta name="robots" content="noindex, nofollow" />
+    <Favicon />
   </head>
   <body>
     <a
@@ -38,15 +32,19 @@ const { design } = Astro.props;
     </a>
 
     <DraftBanner />
-    <DesignSwitcher current={design} />
 
     <header class="bg-tint">
       <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-        <Logo variant={design === 'b' ? 'smile' : 'monogram'} />
-        <h1 class="font-heading mt-6 text-3xl font-semibold sm:text-5xl">
-          {practice.name}
-        </h1>
-        <p class="mt-4 max-w-prose text-lg">{practice.greeting}</p>
+        <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <Logo class="w-24 sm:w-32" />
+          <div>
+            <h1 class="font-heading text-accent-strong text-3xl font-bold sm:text-5xl">
+              {practice.name}
+            </h1>
+            <p class="text-muted mt-2 text-lg">{practice.slogan}</p>
+          </div>
+        </div>
+        <p class="mt-6 max-w-prose text-lg">{practice.greeting}</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button href={`tel:${practice.phone.international}`}>
             Anrufen: {practice.phone.display}

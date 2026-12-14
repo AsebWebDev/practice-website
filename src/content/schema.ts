@@ -91,6 +91,8 @@ export const servicesSchema = z
 
 export const practiceSchema = z.object({
   name: text,
+  // The line under the name in the logo.
+  slogan: text,
   greeting: text,
   // One entry per paragraph of the "about" section.
   about: z.array(text).min(1),
