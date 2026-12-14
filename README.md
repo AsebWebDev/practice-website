@@ -69,3 +69,17 @@ terraform apply site.tfplan
 Plan again right before every apply. The state lives in a storage account in the practice's subscription (with versioning), created once by hand, because the storage for the state cannot be described in the state it holds. It contains the storage key and the deployment token, so it never goes into the repository. The budget amount is a variable (`budget_amount`).
 
 Static Web Apps exists in few regions, and West Europe only accepts tenants that are new to it after a request to Microsoft support. `static_web_app_location` can point elsewhere until that is settled.
+
+## Deploying
+
+`.github/workflows/deploy-azure.yml` deploys `main` on every merge and every night, so content saved through `/pflege` also ends up in the built pages. It stays off until the repository variable `AZURE_SITE_URL` is set, and reads the deployment token from the secret `AZURE_STATIC_WEB_APPS_TOKEN`.
+
+To deploy from a machine, for example to a test Static Web App:
+
+```bash
+pnpm build && pnpm build:api-deploy
+export SWA_DEPLOYMENT_TOKEN=...   # from the portal or `az staticwebapp secrets list`; never commit it
+sh scripts/deploy-azure.sh
+```
+
+Under Git Bash on Windows, also set `MSYS_NO_PATHCONV=1` and `WORKSPACE_MOUNT` to the repository as a Windows path (`C:/...`). Otherwise Git Bash rewrites the container's paths into Windows paths and Docker refuses them.
