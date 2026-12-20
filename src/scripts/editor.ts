@@ -14,6 +14,9 @@ import { weekdays, type Weekday } from '../lib/weekdays.ts';
 
 // Platform routes of Azure Static Web Apps. They sit at the root of the
 // host, whatever folder the site itself is served from.
+// Azure sends /.auth/me without caching headers, so a browser may answer
+// it from its cache. The roles change when someone accepts an invitation,
+// so every read of it bypasses the cache.
 const meUrl = '/.auth/me';
 const contentUrl = '/api/content';
 const editorRole = 'editor';
@@ -313,7 +316,7 @@ type Principal = { userDetails: string; userRoles: string[] };
 
 async function isSignedIn(): Promise<boolean> {
   try {
-    const me = await fetch(meUrl);
+    const me = await fetch(meUrl, { cache: 'no-store' });
     const body = (await me.json()) as { clientPrincipal: Principal | null };
     return body.clientPrincipal !== null;
   } catch {
@@ -336,7 +339,7 @@ async function start() {
   let content: Content;
 
   try {
-    const me = await fetch(meUrl);
+    const me = await fetch(meUrl, { cache: 'no-store' });
     if (!me.ok) throw new Error(`${meUrl} answered ${me.status}`);
     principal = ((await me.json()) as { clientPrincipal: Principal | null })
       .clientPrincipal;

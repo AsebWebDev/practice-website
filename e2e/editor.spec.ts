@@ -30,6 +30,30 @@ test('asks visitors who are not signed in to sign in', async ({ page }) => {
   await expect(page.locator('form')).toBeHidden();
 });
 
+test('asks for the sign-in without the browser cache', async ({ page }) => {
+  await signIn(page, ['editor']);
+  await fakeApi(page);
+  // The cache mode is not visible in the request Playwright sees, so the
+  // page records it from its own calls to fetch.
+  await page.addInitScript(() => {
+    const record: (string | undefined)[] = [];
+    Object.assign(window, { meCacheModes: record });
+    const original = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (String(input).endsWith('/.auth/me')) record.push(init?.cache);
+      return original(input, init);
+    };
+  });
+  await page.goto('/pflege/');
+  await expect(page.getByRole('button', { name: 'Speichern' })).toBeVisible();
+
+  const modes = await page.evaluate(
+    () => (window as unknown as { meCacheModes: unknown[] }).meCacheModes,
+  );
+  expect(modes.length).toBeGreaterThan(0);
+  expect(new Set(modes)).toEqual(new Set(['no-store']));
+});
+
 test('tells signed-in users without the role that they have no access', async ({
   page,
 }) => {
