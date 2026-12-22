@@ -183,3 +183,30 @@ test('shows the letter with a small, sharp portrait', async ({ page }) => {
   await expectNoHorizontalScroll(page);
   await expectNoAxeViolations(page);
 });
+
+test('opens a service description by click and by keyboard', async ({
+  page,
+}) => {
+  await fakeApi(page);
+  await page.goto('/');
+
+  const services = page.locator('#leistungen');
+  // The titles stay headings, so screen reader users can jump between them.
+  await expect(services.getByRole('heading', { level: 3 })).toHaveCount(8);
+
+  const bleaching = services.locator('summary', { hasText: 'Bleaching' });
+  const text = services.getByText('Weiße Zähne wirken lebendig');
+  await expect(text).toBeHidden();
+  await bleaching.click();
+  await expect(text).toBeVisible();
+
+  const labor = services.locator('summary', { hasText: 'Praxiseigenes Labor' });
+  await labor.focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    services.getByText('In unserem hauseigenen Dentallabor'),
+  ).toBeVisible();
+
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
+});

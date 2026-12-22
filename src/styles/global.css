@@ -69,7 +69,7 @@
   }
 
   /* One focus style for every interactive element, visible on all the
-     background colours a direction uses. */
+     page's background colours. */
   :focus-visible {
     outline: 3px solid var(--accent-strong);
     outline-offset: 3px;

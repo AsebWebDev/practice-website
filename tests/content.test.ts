@@ -114,10 +114,11 @@ describe('notices', () => {
 });
 
 describe('services and practice details', () => {
-  test('reject an icon the site has no drawing for', () => {
-    const service = { icon: 'tooth', title: 'x', description: 'y' };
-
-    expect(servicesSchema.safeParse([service]).success).toBe(false);
+  test('reject a service without any text', () => {
+    expect(
+      servicesSchema.safeParse([{ title: 'Bleaching', paragraphs: [] }])
+        .success,
+    ).toBe(false);
   });
 
   test('reject a phone number that would not work in a tel: link', () => {

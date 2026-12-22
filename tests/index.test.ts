@@ -63,9 +63,15 @@ describe('the start page', () => {
     expect(html).not.toMatch(/Foto (der Praxis|des Teams) folgt/);
   });
 
-  test('shows every service', () => {
+  test('shows every service with all its paragraphs', () => {
+    // The HTML writes an ampersand as &amp;.
+    const escaped = (text: string) => text.replaceAll('&', '&amp;');
+
     for (const service of services) {
-      expect(html).toContain(service.title);
+      expect(html).toContain(escaped(service.title));
+      for (const paragraph of service.paragraphs) {
+        expect(html).toContain(escaped(paragraph));
+      }
     }
   });
 
