@@ -1,20 +1,30 @@
 ---
+import { Picture } from 'astro:assets';
+import portrait from '../assets/maria-schuch.jpg';
 import { practice } from '../content';
 
-const photos = ['Foto der Praxis folgt', 'Foto des Teams folgt'];
+const { salutation, paragraphs, signature } = practice.about;
 ---
 
-<div class="grid gap-8 lg:grid-cols-2">
+<div class="flex flex-col gap-8 sm:flex-row-reverse sm:items-start sm:justify-end">
+  {/* Shown at most 16rem wide; the larger width serves sharp screens. */}
+  <Picture
+    src={portrait}
+    alt={signature}
+    widths={[256, 512]}
+    sizes="16rem"
+    formats={['webp']}
+    fallbackFormat="jpg"
+    loading="lazy"
+    class="w-48 shrink-0 rounded-2xl sm:w-64"
+  />
   <div class="max-w-prose space-y-4">
-    {practice.about.map((paragraph) => (
+    <p>{salutation}</p>
+    {paragraphs.map((paragraph) => (
       <p>{paragraph}</p>
     ))}
+    <p class="font-heading text-accent-strong pt-2 text-lg font-semibold">
+      {signature}
+    </p>
   </div>
-  <ul class="grid grid-cols-2 gap-4">
-    {photos.map((label) => (
-      <li class="border-line bg-tint text-muted flex aspect-[4/3] items-center justify-center rounded-2xl border border-dashed p-4 text-center text-sm">
-        {label}
-      </li>
-    ))}
-  </ul>
 </div>

@@ -52,6 +52,17 @@ describe('the start page', () => {
     expect(html).toMatch(/<p data-hours-missing hidden/);
   });
 
+  test('shows the letter from the dentist with her portrait', () => {
+    expect(html).toContain(practice.about.salutation);
+    for (const paragraph of practice.about.paragraphs) {
+      expect(html).toContain(paragraph);
+    }
+    expect(html).toMatch(
+      /<picture>[\s\S]*?alt="Maria Schuch"[\s\S]*?<\/picture>/,
+    );
+    expect(html).not.toMatch(/Foto (der Praxis|des Teams) folgt/);
+  });
+
   test('shows every service', () => {
     for (const service of services) {
       expect(html).toContain(service.title);

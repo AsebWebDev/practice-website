@@ -160,3 +160,26 @@ test('shows the logo, the name and the slogan at the top', async ({ page }) => {
   await expectNoHorizontalScroll(page);
   await expectNoAxeViolations(page);
 });
+
+test('shows the letter with a small, sharp portrait', async ({ page }) => {
+  await fakeApi(page);
+  await page.goto('/');
+
+  const about = page.locator('#praxis');
+  await expect(
+    about.getByText('Liebe Patientinnen und Patienten,'),
+  ).toBeVisible();
+  const portrait = about.getByRole('img', { name: 'Maria Schuch' });
+  await portrait.scrollIntoViewIfNeeded();
+  await expect(portrait).toBeVisible();
+  // The browser picks a small WebP, not the full-size original.
+  expect(
+    await portrait.evaluate((img: HTMLImageElement) => img.currentSrc),
+  ).toMatch(/\.webp$/);
+  expect(
+    await portrait.evaluate((img: HTMLImageElement) => img.naturalWidth),
+  ).toBeLessThanOrEqual(512);
+  await expect(about.getByText('folgt')).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  await expectNoAxeViolations(page);
+});

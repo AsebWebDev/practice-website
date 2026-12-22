@@ -114,8 +114,12 @@ export const practiceSchema = z.object({
   name: text,
   // The line under the name in the logo.
   slogan: text,
-  // One entry per paragraph of the "about" section.
-  about: z.array(text).min(1),
+  // A letter from the dentist: salutation, paragraphs, and her name.
+  about: z.object({
+    salutation: text,
+    paragraphs: z.array(text).min(1),
+    signature: text,
+  }),
   address: z.object({
     street: text,
     postalCode: z.string().regex(/^\d{5}$/, 'must be five digits'),
