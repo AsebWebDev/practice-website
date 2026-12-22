@@ -33,6 +33,14 @@ describe('the start page', () => {
     expect(html).toMatch(new RegExp(`<h1[^>]*>\\s*${practice.name}\\s*</h1>`));
   });
 
+  test('offers a link from the header to the opening hours', () => {
+    const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
+
+    expect(header).toMatch(
+      /href="#oeffnungszeiten"[^>]*>\s*Öffnungszeiten\s*</,
+    );
+  });
+
   test('offers a phone link that dials the number', () => {
     expect(html).toContain(`href="tel:${practice.phone.international}"`);
     expect(html).toContain(practice.phone.display);
@@ -75,7 +83,20 @@ describe('the start page', () => {
     }
   });
 
-  test.each(['oeffnungszeiten', 'leistungen', 'praxis', 'kontakt'])(
+  test('introduces the practice first and ends with the contact details', () => {
+    const order = [...html.matchAll(/<section id="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+
+    expect(order).toEqual([
+      'praxis',
+      'leistungen',
+      'oeffnungszeiten',
+      'kontakt',
+    ]);
+  });
+
+  test.each(['praxis', 'leistungen', 'oeffnungszeiten', 'kontakt'])(
     'has a labelled section "%s"',
     (id) => {
       expect(html).toContain(`id="${id}"`);
