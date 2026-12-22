@@ -5,16 +5,26 @@ import { weekdays } from '../lib/weekdays.ts';
 // form. They also appear in build errors.
 const text = z.string().trim().min(1, 'Bitte einen Text eingeben.');
 
+const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 const time = z
   .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Bitte eine Uhrzeit wie 08:30 eingeben.');
+  .regex(timePattern, 'Bitte eine Uhrzeit wie 08:30 eingeben.');
 
 const timeRange = z
   .object({ from: time, to: time })
-  .refine((range) => range.from < range.to, {
-    message: 'Das Ende muss nach dem Beginn liegen.',
-    path: ['to'],
-  });
+  // Compared only when both times are valid: a missing time already has
+  // its own message, and a second one about the order would mislead.
+  .refine(
+    (range) =>
+      !timePattern.test(range.from) ||
+      !timePattern.test(range.to) ||
+      range.from < range.to,
+    {
+      message: 'Das Ende muss nach dem Beginn liegen.',
+      path: ['to'],
+    },
+  );
 
 // An empty list means the practice is closed that day, unless the day is
 // one by appointment. Two ranges describe a day with a lunch break.

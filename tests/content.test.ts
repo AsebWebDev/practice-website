@@ -53,6 +53,16 @@ describe('opening hours', () => {
     expect(openingHoursSchema.safeParse(hoursOn(monday)).success).toBe(false);
   });
 
+  test('name only the missing time, not the order, when one is empty', () => {
+    const result = openingHoursSchema.safeParse(
+      hoursOn([{ from: '08:00', to: '' }]),
+    );
+
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      'Bitte eine Uhrzeit wie 08:30 eingeben.',
+    ]);
+  });
+
   test('accept a day by appointment', () => {
     expect(openingHoursSchema.safeParse(sampleHours).success).toBe(true);
   });
