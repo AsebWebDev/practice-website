@@ -129,7 +129,9 @@ export const practiceSchema = z.object({
       .regex(/^\+[1-9]\d{6,14}$/, 'must look like +4930123456'),
   }),
   email: z.email(),
-  // The practice on a map, for the route planner.
+  // The practice on a map, for the route planner. It marks the house by
+  // its coordinates: OpenStreetMap does not know the street in Panketal,
+  // and a search by address finds the street of the same name in Berlin.
   mapUrl: z.url({ protocol: /^https$/ }),
 });
 
