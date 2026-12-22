@@ -184,7 +184,12 @@ function readForm(): RawForm {
   };
 }
 
+// Where the problems on display sit, so that typing can take back the
+// ones that are fixed without raising new ones before the next save.
+let shownPaths = new Set<string>();
+
 function clearErrors() {
+  shownPaths = new Set();
   summary.hidden = true;
   $<HTMLUListElement>('ul', summary).replaceChildren();
   for (const element of $$<HTMLElement>('[aria-invalid]', form)) {
@@ -215,10 +220,12 @@ function fieldName(target: HTMLElement): string {
 
 /**
  * Puts each message next to its field and lists all of them at the top, so
- * screen reader users hear them and everyone can jump to the field.
+ * screen reader users hear them and everyone can jump to the field. After
+ * a save the focus moves to that list; while someone types it stays put.
  */
-function showErrors(issues: Issue[]) {
+function showErrors(issues: Issue[], { moveFocus = true } = {}) {
   clearErrors();
+  shownPaths = new Set(issues.map(issuePath));
   const list = $<HTMLUListElement>('ul', summary);
 
   for (const issue of issues) {
@@ -264,12 +271,33 @@ function showErrors(issues: Issue[]) {
   }
 
   summary.hidden = list.childElementCount === 0;
-  if (!summary.hidden) summary.focus();
+  if (!summary.hidden && moveFocus) summary.focus();
+}
+
+/**
+ * Checks the form again while problems are on display and drops those
+ * that are fixed. Problems that were not shown wait for the next save, so
+ * a half-typed time does not raise a message under the cursor.
+ */
+function recheckShownErrors() {
+  if (shownPaths.size === 0) return;
+
+  const checked = editableContentSchema.safeParse(toPayload(readForm()));
+  const remaining = checked.success
+    ? []
+    : checked.error.issues.filter((issue) => shownPaths.has(issuePath(issue)));
+
+  if (remaining.length === 0) {
+    clearErrors();
+  } else {
+    showErrors(remaining, { moveFocus: false });
+  }
 }
 
 function markDirty() {
   dirty = true;
   status.textContent = '';
+  recheckShownErrors();
 }
 
 async function save(event: SubmitEvent) {

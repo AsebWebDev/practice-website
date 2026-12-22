@@ -115,6 +115,46 @@ test('lists every problem, next to the field and at the top', async ({
   await expect(page.getByLabel('Letzter Tag').last()).toBeFocused();
 });
 
+test('takes back a message as soon as its field is fixed', async ({ page }) => {
+  await openAsEditor(page);
+
+  const mondayFrom = day(page, 'Montag').getByLabel('Montag, Zeitraum 2, von');
+  await mondayFrom.fill('11:00');
+  await page.getByRole('button', { name: 'Hinweis hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+
+  const summary = page.locator('[data-error-summary]');
+  await expect(summary.getByRole('link')).toHaveCount(3);
+
+  // Fixing Monday removes its message, and the cursor stays in the field.
+  await mondayFrom.fill('14:00');
+  await expect(mondayFrom).toBeFocused();
+  await expect(summary.getByRole('link')).toHaveText([
+    'Hinweis 2, Text: Bitte einen Text eingeben.',
+    'Hinweis 2, Letzter Tag: Bitte ein Datum wählen.',
+  ]);
+  await expect(
+    day(page, 'Montag').locator('[data-error]:not([hidden])'),
+  ).toHaveCount(0);
+
+  // A new problem made while typing waits for the next save.
+  await day(page, 'Dienstag').getByLabel('Dienstag, bis').fill('');
+  await expect(summary.getByRole('link')).toHaveCount(2);
+
+  const text = page
+    .getByRole('textbox', { name: 'Text (höchstens 300 Zeichen)' })
+    .last();
+  await text.fill('Praxis geschlossen');
+  await expect(text).not.toHaveAttribute('aria-invalid');
+  await page.getByLabel('Letzter Tag').last().fill('2027-01-08');
+  await expect(summary).toBeHidden();
+
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(summary.getByRole('link')).toHaveText([
+    'Dienstag, bis: Bitte eine Uhrzeit wie 08:30 eingeben.',
+  ]);
+});
+
 test('saves the changes with the version it started from', async ({ page }) => {
   const saved = await openAsEditor(page);
 
