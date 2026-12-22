@@ -1,16 +1,37 @@
 ---
 import { services } from '../content';
-import ServiceIcon from './ServiceIcon.astro';
 ---
 
-<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+{/* The descriptions are long, so each one opens on demand. <details>
+    works without script and with the keyboard, and the titles stay
+    headings for screen reader navigation. */}
+<ul class="border-line bg-surface divide-line max-w-3xl divide-y rounded-2xl border">
   {services.map((service) => (
-    <li class="border-line bg-surface rounded-2xl border p-6">
-      <span class="bg-tint text-accent-strong inline-flex size-12 items-center justify-center rounded-full">
-        <ServiceIcon name={service.icon} />
-      </span>
-      <h3 class="font-heading mt-4 text-lg font-semibold">{service.title}</h3>
-      <p class="text-muted mt-2">{service.description}</p>
+    <li>
+      <details class="group">
+        <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-4 py-3 sm:px-6 [&::-webkit-details-marker]:hidden">
+          <h3 class="font-heading text-lg font-semibold">{service.title}</h3>
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="text-accent-strong shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div class="text-muted max-w-prose space-y-3 px-4 pb-5 sm:px-6">
+          {service.paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      </details>
     </li>
   ))}
 </ul>

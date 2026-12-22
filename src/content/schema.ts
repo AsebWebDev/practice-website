@@ -91,21 +91,12 @@ export const editableContentSchema = z.object({
   notices: noticesSchema,
 });
 
-export const serviceIcons = [
-  'checkup',
-  'filling',
-  'prosthetics',
-  'root-canal',
-  'children',
-  'anxiety',
-] as const;
-
 export const servicesSchema = z
   .array(
     z.object({
-      icon: z.enum(serviceIcons),
       title: text,
-      description: text,
+      // One entry per paragraph of the description.
+      paragraphs: z.array(text).min(1),
     }),
   )
   .min(1);
