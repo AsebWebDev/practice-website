@@ -41,6 +41,12 @@ describe('the start page', () => {
     );
   });
 
+  test('links to the privacy policy from the footer', () => {
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? '';
+
+    expect(footer).toMatch(/href="\/datenschutz\/"[^>]*>\s*Datenschutz\s*</);
+  });
+
   test('offers a phone link that dials the number', () => {
     expect(html).toContain(`href="tel:${practice.phone.international}"`);
     expect(html).toContain(practice.phone.display);
