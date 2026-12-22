@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { findSensitive } from '../scripts/sensitive-content.ts';
+import { findSensitive, isBinary } from '../scripts/sensitive-content.ts';
 
 // A made-up ID in the shape of a subscription ID, assembled at runtime so
 // this test file does not trip the check itself.
@@ -65,4 +65,38 @@ test('does not mistake the word AccountKey in code for a key', () => {
       'const pattern = /AccountKey=([^;]+)/;',
     ),
   ).toEqual([]);
+});
+
+describe('isBinary', () => {
+  // The start of a JPEG, then metadata that holds an ID, as the content
+  // credentials of an AI image do.
+  const image = new Uint8Array([
+    0xff,
+    0xd8,
+    0xff,
+    0xe0,
+    0x00,
+    0x10,
+    ...new TextEncoder().encode(`urn:c2pa:${fakeId}`),
+  ]);
+  const text = new TextEncoder().encode(`subscription_id = "${fakeId}"`);
+
+  test('tells an image from text the way git does', () => {
+    expect(isBinary(image)).toBe(true);
+    expect(isBinary(text)).toBe(false);
+  });
+
+  const contentOf = (bytes: Uint8Array) =>
+    isBinary(bytes) ? '' : new TextDecoder().decode(bytes);
+
+  test('so an ID in image metadata passes, and the same ID in text does not', () => {
+    expect(findSensitive('src/assets/photo.jpg', contentOf(image))).toEqual([]);
+    expect(findSensitive('infra/main.tf', contentOf(text))).toHaveLength(1);
+  });
+
+  test('still refuses a Terraform state file by its name', () => {
+    expect(
+      findSensitive('infra/terraform.tfstate', contentOf(image)),
+    ).toHaveLength(1);
+  });
 });
