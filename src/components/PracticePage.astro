@@ -50,6 +50,9 @@ const description = `${practice.name} in ${practice.address.city}: Öffnungszeit
           <Button href={`tel:${practice.phone.international}`}>
             Anrufen: {practice.phone.display}
           </Button>
+          <Button href="#oeffnungszeiten" variant="secondary">
+            Öffnungszeiten
+          </Button>
           <Button href={practice.mapUrl} variant="secondary">
             Route planen
           </Button>
@@ -60,14 +63,14 @@ const description = `${practice.name} in ${practice.address.city}: Öffnungszeit
     <Notices />
 
     <main id="inhalt">
-      <Section id="oeffnungszeiten" title="Öffnungszeiten">
-        <OpeningHours />
+      <Section id="praxis" title="Über die Praxis">
+        <About />
       </Section>
       <Section id="leistungen" title="Unsere Leistungen" tinted>
         <Services />
       </Section>
-      <Section id="praxis" title="Über die Praxis">
-        <About />
+      <Section id="oeffnungszeiten" title="Öffnungszeiten">
+        <OpeningHours />
       </Section>
       <Section id="kontakt" title="Kontakt" tinted>
         <Contact />
