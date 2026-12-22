@@ -19,3 +19,6 @@ export function formatTime(time: string): string {
 export function formatRange(range: TimeRange): string {
   return `${formatTime(range.from)}–${formatTime(range.to)} Uhr`;
 }
+
+export const closedLabel = 'geschlossen';
+export const byAppointmentLabel = 'nach Vereinbarung';

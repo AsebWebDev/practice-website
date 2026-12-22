@@ -1,43 +1,105 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
-  builtContent,
   expectNoAxeViolations,
   expectNoHorizontalScroll,
   fakeApi,
   fixClock,
+  savedContent,
 } from './fixtures.ts';
+
+// The pages under test are built from the repository, which holds no
+// opening hours: everything shown about hours comes from the API.
 
 test.beforeEach(async ({ page }) => {
   await fixClock(page);
 });
 
 const hoursCell = (day: string) => `[data-weekday="${day}"] td`;
+const hoursTable = (page: Page) =>
+  page.getByRole('table', { name: 'Öffnungszeiten nach Wochentag' });
+const missingHours = (page: Page) =>
+  page.getByText('Die Öffnungszeiten können gerade nicht angezeigt werden.');
 
-test('shows the built content when there is no API', async ({ page }) => {
-  await page.route('**/api/content', (route) => route.fulfill({ status: 404 }));
+test('shows the saved opening hours and notices', async ({ page }) => {
+  await fakeApi(page);
   await page.goto('/');
 
+  await expect(hoursTable(page)).toBeVisible();
+  await expect(page.locator(hoursCell('monday'))).toHaveText(
+    '8:00–13:00 Uhr14:00–18:00 Uhr',
+  );
+  await expect(page.locator(hoursCell('friday'))).toHaveText(
+    'nach Vereinbarung',
+  );
   await expect(page.locator(hoursCell('saturday'))).toHaveText('geschlossen');
   await expect(page.locator('tr[aria-current="date"] th')).toHaveText(
     'Dienstag (heute)',
   );
-  // The holiday notice starts on 1 November and runs into January.
-  await expect(
-    page.getByRole('complementary', { name: 'Aktuelle Hinweise' }),
-  ).toContainText('23. Dezember');
+  await expect(missingHours(page)).toBeHidden();
+  await expect(page.getByText('werden geladen')).toBeHidden();
+  // No sentence under the table was saved, so none is shown.
+  await expect(page.locator('[data-hours-note]')).toBeHidden();
   await expectNoHorizontalScroll(page);
   await expectNoAxeViolations(page);
 });
 
-test('replaces the built content with what was saved', async ({ page }) => {
+test('says the hours are loading while the API is slow', async ({ page }) => {
+  let answer: () => void = () => {};
+  const answered = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/api/content', async (route) => {
+    await answered;
+    await route.fulfill({ json: savedContent });
+  });
+  await page.goto('/');
+
+  await expect(
+    page.getByText('Die Öffnungszeiten werden geladen'),
+  ).toBeVisible();
+  await expect(hoursTable(page)).toBeHidden();
+
+  answer();
+  await expect(hoursTable(page)).toBeVisible();
+  await expect(page.getByText('werden geladen')).toBeHidden();
+});
+
+test.describe('shows no hours but asks to call', () => {
+  test('when there is no API', async ({ page }) => {
+    await page.route('**/api/content', (route) =>
+      route.fulfill({ status: 503 }),
+    );
+    await page.goto('/');
+
+    await expect(missingHours(page)).toBeVisible();
+    await expect(
+      page
+        .locator('[data-hours-missing]')
+        .getByRole('link', { name: '030 9447005' }),
+    ).toHaveAttribute('href', 'tel:+49309447005');
+    await expect(hoursTable(page)).toBeHidden();
+    await expectNoAxeViolations(page);
+  });
+
+  test('when no hours have been saved yet', async ({ page }) => {
+    await fakeApi(page, { openingHours: null, notices: [], version: {} });
+    await page.goto('/');
+
+    await expect(missingHours(page)).toBeVisible();
+    await expect(hoursTable(page)).toBeHidden();
+  });
+
+  test('when the API answers with something else', async ({ page }) => {
+    await page.route('**/api/content', (route) =>
+      route.fulfill({ json: { error: 'Content is not available.' } }),
+    );
+    await page.goto('/');
+
+    await expect(missingHours(page)).toBeVisible();
+  });
+});
+
+test('shows a notice only from its first to its last day', async ({ page }) => {
   await fakeApi(page, {
-    ...builtContent,
-    openingHours: {
-      days: {
-        ...builtContent.openingHours.days,
-        saturday: [{ from: '09:00', to: '12:00' }],
-      },
-    },
+    ...savedContent,
     notices: [
       {
         kind: 'info',
@@ -54,29 +116,10 @@ test('replaces the built content with what was saved', async ({ page }) => {
   });
   await page.goto('/');
 
-  await expect(page.locator(hoursCell('saturday'))).toHaveText(
-    '9:00–12:00 Uhr',
-  );
   const bar = page.getByRole('complementary', { name: 'Aktuelle Hinweise' });
   await expect(bar.getByText('Neue Telefonnummer ab Januar')).toBeVisible();
   // Starts in May: in the page, but hidden until then.
   await expect(bar.getByText('Brückentag geschlossen')).toBeHidden();
-  await expect(bar).not.toContainText('23. Dezember');
-  // No sentence under the table was saved, so none is shown.
-  await expect(page.locator('[data-hours-note]')).toBeHidden();
-});
-
-test('keeps the built content when the API answers with something else', async ({
-  page,
-}) => {
-  await page.route('**/api/content', (route) =>
-    route.fulfill({ json: { error: 'Saving failed.' } }),
-  );
-  await page.goto('/');
-
-  await expect(page.locator(hoursCell('monday'))).toContainText(
-    '8:00–12:00 Uhr',
-  );
 });
 
 test('hides a notice after its last day', async ({ page }) => {
@@ -112,10 +155,7 @@ test('shows the logo, the name and the slogan at the top', async ({ page }) => {
     header.getByText('Ihr Lächeln liegt uns am Herzen.'),
   ).toBeVisible();
   await expect(
-    page.getByRole('navigation', { name: 'Designrichtung wählen' }),
-  ).toHaveCount(0);
-  await expect(
-    page.getByText('Entwurf – keine echte Praxisseite.'),
+    page.getByText('Entwurf – die Seite ist noch nicht fertig.'),
   ).toBeVisible();
   await expectNoHorizontalScroll(page);
   await expectNoAxeViolations(page);

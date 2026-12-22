@@ -11,6 +11,8 @@ import Notices from './Notices.astro';
 import OpeningHours from './OpeningHours.astro';
 import Section from './Section.astro';
 import Services from './Services.astro';
+
+const description = `${practice.name} in ${practice.address.city}: Öffnungszeiten, Leistungen und Kontakt.`;
 ---
 
 <!doctype html>
@@ -19,7 +21,7 @@ import Services from './Services.astro';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Entwurf: {practice.name}</title>
-    <meta name="description" content={practice.greeting} />
+    <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
     <Favicon />
   </head>
@@ -44,12 +46,11 @@ import Services from './Services.astro';
             <p class="text-muted mt-2 text-lg">{practice.slogan}</p>
           </div>
         </div>
-        <p class="mt-6 max-w-prose text-lg">{practice.greeting}</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button href={`tel:${practice.phone.international}`}>
             Anrufen: {practice.phone.display}
           </Button>
-          <Button href={practice.directions.mapUrl} variant="secondary">
+          <Button href={practice.mapUrl} variant="secondary">
             Route planen
           </Button>
         </div>
@@ -68,7 +69,7 @@ import Services from './Services.astro';
       <Section id="praxis" title="Über die Praxis">
         <About />
       </Section>
-      <Section id="kontakt" title="Kontakt und Anfahrt" tinted>
+      <Section id="kontakt" title="Kontakt" tinted>
         <Contact />
       </Section>
     </main>

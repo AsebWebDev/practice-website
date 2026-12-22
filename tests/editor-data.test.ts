@@ -10,12 +10,21 @@ const form = (overrides: Partial<RawForm> = {}): RawForm => ({
     ...closed,
     monday: [{ from: '08:00', to: '12:00' }],
   } as RawForm['days'],
+  byAppointment: [],
   note: '',
   notices: [],
   ...overrides,
 });
 
 describe('toPayload', () => {
+  test('lists days by appointment only when there are any', () => {
+    expect(toPayload(form()).openingHours).not.toHaveProperty('byAppointment');
+
+    const payload = toPayload(form({ byAppointment: ['friday'] }));
+    expect(payload.openingHours.byAppointment).toEqual(['friday']);
+    expect(editableContentSchema.safeParse(payload).success).toBe(true);
+  });
+
   test('leaves out an empty note and an empty start date', () => {
     const payload = toPayload(
       form({
