@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { weekdays } from '../lib/weekdays.ts';
 
 // Messages are German because the practice staff see them in the editing
 // form. They also appear in build errors.
@@ -15,8 +16,8 @@ const timeRange = z
     path: ['to'],
   });
 
-// An empty list means the practice is closed that day. Two ranges describe
-// a day with a lunch break.
+// An empty list means the practice is closed that day, unless the day is
+// one by appointment. Two ranges describe a day with a lunch break.
 const dayHours = z
   .array(timeRange)
   .max(3, 'Höchstens drei Zeiträume pro Tag.')
@@ -32,18 +33,38 @@ const dayHours = z
     },
   );
 
-export const openingHoursSchema = z.object({
-  days: z.object({
-    monday: dayHours,
-    tuesday: dayHours,
-    wednesday: dayHours,
-    thursday: dayHours,
-    friday: dayHours,
-    saturday: dayHours,
-    sunday: dayHours,
-  }),
-  note: text.max(200, 'Bitte höchstens 200 Zeichen.').optional(),
-});
+export const openingHoursSchema = z
+  .object({
+    days: z.object({
+      monday: dayHours,
+      tuesday: dayHours,
+      wednesday: dayHours,
+      thursday: dayHours,
+      friday: dayHours,
+      saturday: dayHours,
+      sunday: dayHours,
+    }),
+    // Days on which patients come only by appointment. Such a day has no
+    // fixed hours, so it is neither open at set times nor closed.
+    byAppointment: z.array(z.enum(weekdays)).optional(),
+    note: text.max(200, 'Bitte höchstens 200 Zeichen.').optional(),
+  })
+  .refine(
+    (hours) =>
+      (hours.byAppointment ?? []).every((day) => hours.days[day].length === 0),
+    {
+      message: 'Ein Tag nach Vereinbarung hat keine festen Zeiten.',
+      path: ['byAppointment'],
+    },
+  );
+
+/**
+ * The opening hours as the site is built with them. They exist only in
+ * the content store, which the deployment reads before the build; null
+ * means nothing has been saved there yet. The repository holds no hours,
+ * so the site never shows hours that the practice did not enter.
+ */
+export const builtOpeningHoursSchema = openingHoursSchema.nullable();
 
 const date = z.iso.date('Bitte ein Datum wählen.');
 
@@ -93,7 +114,6 @@ export const practiceSchema = z.object({
   name: text,
   // The line under the name in the logo.
   slogan: text,
-  greeting: text,
   // One entry per paragraph of the "about" section.
   about: z.array(text).min(1),
   address: z.object({
@@ -109,12 +129,8 @@ export const practiceSchema = z.object({
       .regex(/^\+[1-9]\d{6,14}$/, 'must look like +4930123456'),
   }),
   email: z.email(),
-  directions: z.object({
-    publicTransport: text,
-    parking: text,
-    accessibility: text,
-    mapUrl: z.url({ protocol: /^https$/ }),
-  }),
+  // The practice on a map, for the route planner.
+  mapUrl: z.url({ protocol: /^https$/ }),
 });
 
 export type OpeningHours = z.infer<typeof openingHoursSchema>;

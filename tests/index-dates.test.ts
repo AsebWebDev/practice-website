@@ -2,6 +2,17 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import Index from '../src/pages/index.astro';
 
+// The repository holds no opening hours or notices; the page is rendered
+// as a deployment would build it, with what the practice saved.
+vi.mock('../src/content/index.ts', async (importOriginal) => {
+  const { sampleHours, sampleNotices } = await import('./sample-content.ts');
+  return {
+    ...(await importOriginal<typeof import('../src/content/index.ts')>()),
+    openingHours: sampleHours,
+    notices: sampleNotices,
+  };
+});
+
 async function renderAt(iso: string): Promise<string> {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(iso));

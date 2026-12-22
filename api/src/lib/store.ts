@@ -56,7 +56,7 @@ export class TableContentStore implements ContentStore {
         allowInsecureConnection: connectionString.includes(
           'TableEndpoint=http://',
         ),
-        // Fail fast: the site falls back to its built content, and a person
+        // Fail fast: the page keeps what it was built with, and a person
         // saving would rather see an error than wait.
         retryOptions: {
           maxRetries: 2,
@@ -82,8 +82,8 @@ export class TableContentStore implements ContentStore {
         try {
           content[row.rowKey] = JSON.parse(row.json);
         } catch {
-          // A damaged row is left out, so only this part falls back to the
-          // built content and the other part still shows what was saved.
+          // A damaged row is left out, so only this part goes missing and
+          // the other part still shows what was saved.
         }
       }
 

@@ -97,8 +97,8 @@ const errorText = 'mt-1 text-sm font-semibold text-red-800';
             Öffnungszeiten
           </h2>
           <p class="text-muted mt-2 text-sm">
-            Ein Tag ohne Zeitraum gilt als geschlossen. Zwei Zeiträume ergeben
-            eine Mittagspause.
+            Ein Tag ohne Zeitraum gilt als geschlossen, außer er steht auf „nach
+            Vereinbarung“. Zwei Zeiträume ergeben eine Mittagspause.
           </p>
 
           <div class="mt-4 space-y-4">
@@ -110,6 +110,14 @@ const errorText = 'mt-1 text-sm font-semibold text-red-800';
                 class="border-line bg-surface rounded-2xl border p-4"
               >
                 <legend class="px-1 font-semibold">{weekdayLabels[day]}</legend>
+                <label class="mb-3 flex min-h-11 items-center gap-3">
+                  <input
+                    type="checkbox"
+                    data-by-appointment
+                    class="accent-accent-strong size-5"
+                  />
+                  nach Vereinbarung
+                </label>
                 <ul data-ranges class="space-y-3" />
                 <p data-closed class="text-muted">
                   geschlossen

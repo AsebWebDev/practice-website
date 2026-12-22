@@ -1,7 +1,18 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { beforeAll, describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { practice, services } from '../src/content';
 import Index from '../src/pages/index.astro';
+
+// The repository holds no opening hours or notices; the page is rendered
+// as a deployment would build it, with what the practice saved.
+vi.mock('../src/content/index.ts', async (importOriginal) => {
+  const { sampleHours, sampleNotices } = await import('./sample-content.ts');
+  return {
+    ...(await importOriginal<typeof import('../src/content/index.ts')>()),
+    openingHours: sampleHours,
+    notices: sampleNotices,
+  };
+});
 
 let html: string;
 
@@ -35,8 +46,10 @@ describe('the start page', () => {
     const rows = html.match(/<tr[^>]*data-weekday="/g) ?? [];
 
     expect(rows).toHaveLength(7);
-    expect(html).toContain('8:00–12:00 Uhr');
+    expect(html).toContain('8:00–13:00 Uhr');
+    expect(html).toContain('nach Vereinbarung');
     expect(html).toContain('geschlossen');
+    expect(html).toMatch(/<p data-hours-missing hidden/);
   });
 
   test('shows every service', () => {

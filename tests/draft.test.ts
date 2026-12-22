@@ -7,7 +7,7 @@ test('the page says it is a draft and asks search engines to stay away', async (
   const container = await AstroContainer.create();
   const html = await container.renderToString(PracticePage);
 
-  expect(html).toContain('Entwurf – keine echte Praxisseite.');
+  expect(html).toContain('Entwurf – die Seite ist noch nicht fertig.');
   expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
   expect(html).toMatch(/<title>Entwurf: /);
 });

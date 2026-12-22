@@ -1,6 +1,5 @@
 import type { HttpResponseInit } from '@azure/functions';
 import { z } from 'zod';
-import { notices, openingHours } from '../../../src/content/index.ts';
 import {
   editableContentSchema,
   noticesSchema,
@@ -42,32 +41,53 @@ const noStore = {
 };
 
 /**
- * The current opening hours and notices. Each part falls back to what the
- * site was built with when the store has nothing valid for it or cannot be
- * reached, so the site never shows less than before.
+ * The current opening hours and notices, only ever from the store. Hours
+ * that were never saved are null and notices an empty list, so the site
+ * shows nothing the practice did not enter. When the store cannot be
+ * read, the answer is an error: the page then keeps what it was built
+ * with, and a deployment stops instead of building without the content.
  */
 export async function getContent(
   store: ContentStore | undefined,
   log: Log,
 ): Promise<HttpResponseInit> {
-  let stored: Awaited<ReturnType<ContentStore['read']>>['content'] = {};
-  let version: Version = {};
+  if (!store) {
+    log.error('CONTENT_STORAGE is not set, so there is no content to read');
+    return {
+      status: 503,
+      jsonBody: { error: 'Content is not set up.' },
+      headers: noStore,
+    };
+  }
 
-  if (store) {
-    try {
-      ({ content: stored, version } = await store.read());
-    } catch (error) {
-      log.error('Reading the content store failed', error);
-    }
+  let stored: Awaited<ReturnType<ContentStore['read']>>['content'];
+  let version: Version;
+
+  try {
+    ({ content: stored, version } = await store.read());
+  } catch (error) {
+    log.error('Reading the content store failed', error);
+    return {
+      status: 503,
+      jsonBody: { error: 'Content is not available.' },
+      headers: noStore,
+    };
   }
 
   const storedHours = openingHoursSchema.safeParse(stored.openingHours);
   const storedNotices = noticesSchema.safeParse(stored.notices);
 
+  if (stored.openingHours !== undefined && !storedHours.success) {
+    log.error('The stored opening hours are invalid', storedHours.error);
+  }
+  if (stored.notices !== undefined && !storedNotices.success) {
+    log.error('The stored notices are invalid', storedNotices.error);
+  }
+
   return {
     jsonBody: {
-      openingHours: storedHours.success ? storedHours.data : openingHours,
-      notices: storedNotices.success ? storedNotices.data : notices,
+      openingHours: storedHours.success ? storedHours.data : null,
+      notices: storedNotices.success ? storedNotices.data : [],
       version,
     },
     headers: noStore,

@@ -13,8 +13,15 @@ export type LiveNotice = {
   until: string;
 };
 
+export type LiveHours = {
+  days: Record<Weekday, LiveRange[]>;
+  byAppointment?: string[];
+  note?: string;
+};
+
 export type LiveContent = {
-  openingHours: { days: Record<Weekday, LiveRange[]>; note?: string };
+  /** Null while the practice has not saved any opening hours. */
+  openingHours: LiveHours | null;
   notices: LiveNotice[];
 };
 
@@ -33,17 +40,26 @@ const isNotice = (value: unknown): value is LiveNotice =>
   isString(value.until) &&
   (value.from === undefined || isString(value.from));
 
-export function isLiveContent(value: unknown): value is LiveContent {
-  if (!isObject(value) || !isObject(value.openingHours)) return false;
+const isHours = (value: unknown): value is LiveHours => {
+  if (!isObject(value)) return false;
 
-  const { days, note } = value.openingHours;
+  const { days, byAppointment, note } = value;
 
   return (
     isObject(days) &&
     weekdays.every(
       (day) => Array.isArray(days[day]) && days[day].every(isRange),
     ) &&
-    (note === undefined || isString(note)) &&
+    (byAppointment === undefined ||
+      (Array.isArray(byAppointment) && byAppointment.every(isString))) &&
+    (note === undefined || isString(note))
+  );
+};
+
+export function isLiveContent(value: unknown): value is LiveContent {
+  return (
+    isObject(value) &&
+    (value.openingHours === null || isHours(value.openingHours)) &&
     Array.isArray(value.notices) &&
     value.notices.every(isNotice)
   );

@@ -14,6 +14,7 @@ export type RawNotice = {
 
 export type RawForm = {
   days: Record<Weekday, RawRange[]>;
+  byAppointment: Weekday[];
   note: string;
   notices: RawNotice[];
 };
@@ -25,6 +26,9 @@ export function toPayload(form: RawForm) {
   return {
     openingHours: {
       days: form.days,
+      ...(form.byAppointment.length > 0
+        ? { byAppointment: form.byAppointment }
+        : {}),
       ...(note ? { note } : {}),
     },
     notices: form.notices.map(({ kind, text, from, until }) => ({

@@ -8,6 +8,7 @@ import {
   servicesSchema,
 } from '../src/content/schema.ts';
 import { weekdays } from '../src/lib/weekdays.ts';
+import { sampleHours } from './sample-content.ts';
 
 const closedAllWeek = Object.fromEntries(weekdays.map((day) => [day, []]));
 
@@ -18,9 +19,12 @@ const hoursOn = (monday: unknown) => ({
 describe('the content files in the repository', () => {
   test('are valid', () => {
     expect(practice.name).toBe('Zahnarztpraxis Maria Schuch');
-    expect(Object.keys(openingHours.days)).toEqual([...weekdays]);
     expect(services.length).toBeGreaterThan(0);
-    expect(Array.isArray(notices)).toBe(true);
+  });
+
+  test('hold no opening hours and no notices, which come from the store', () => {
+    expect(openingHours).toBeNull();
+    expect(notices).toEqual([]);
   });
 });
 
@@ -47,6 +51,28 @@ describe('opening hours', () => {
     ],
   ])('reject %s', (_, monday) => {
     expect(openingHoursSchema.safeParse(hoursOn(monday)).success).toBe(false);
+  });
+
+  test('accept a day by appointment', () => {
+    expect(openingHoursSchema.safeParse(sampleHours).success).toBe(true);
+  });
+
+  test('reject a day by appointment that also has hours', () => {
+    const hours = hoursOn([{ from: '08:00', to: '12:00' }]);
+
+    expect(
+      openingHoursSchema.safeParse({ ...hours, byAppointment: ['monday'] })
+        .success,
+    ).toBe(false);
+  });
+
+  test('reject a day by appointment that is no weekday', () => {
+    expect(
+      openingHoursSchema.safeParse({
+        ...hoursOn([]),
+        byAppointment: ['someday'],
+      }).success,
+    ).toBe(false);
   });
 
   test('reject a missing weekday', () => {

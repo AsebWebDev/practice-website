@@ -1,29 +1,28 @@
 import {
+  builtOpeningHoursSchema,
   noticesSchema,
-  openingHoursSchema,
   type Notice,
   type OpeningHours,
 } from '../src/content/schema.ts';
 
 export type LiveParts = {
-  openingHours?: OpeningHours;
-  notices?: Notice[];
+  openingHours: OpeningHours | null;
+  notices: Notice[];
 };
 
 /**
- * Picks the parts of an /api/content answer that pass the same checks as
- * the content files. A part that fails is left out, so the build keeps
- * the version from the repository for it.
+ * Reads an /api/content answer with the same checks as the content files.
+ * Returns undefined when any part fails them: the build must not mix what
+ * the practice saved with anything else.
  */
-export function validLiveParts(body: unknown): LiveParts {
-  if (typeof body !== 'object' || body === null) return {};
+export function validLiveParts(body: unknown): LiveParts | undefined {
+  if (typeof body !== 'object' || body === null) return undefined;
 
   const record = body as Record<string, unknown>;
-  const hours = openingHoursSchema.safeParse(record.openingHours);
+  const hours = builtOpeningHoursSchema.safeParse(record.openingHours);
   const notices = noticesSchema.safeParse(record.notices);
 
-  return {
-    ...(hours.success ? { openingHours: hours.data } : {}),
-    ...(notices.success ? { notices: notices.data } : {}),
-  };
+  if (!hours.success || !notices.success) return undefined;
+
+  return { openingHours: hours.data, notices: notices.data };
 }
