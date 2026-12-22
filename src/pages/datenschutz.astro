@@ -1,0 +1,128 @@
+---
+import SimplePage from '../components/SimplePage.astro';
+import { practice } from '../content';
+
+const { address, phone, email } = practice;
+const heading = 'font-heading pt-6 text-xl font-semibold sm:text-2xl';
+const link = 'text-accent-strong underline';
+---
+
+<SimplePage title="Datenschutzerklärung">
+  <p>
+    <a href="/" class={link}>
+      Zur Startseite
+    </a>
+  </p>
+
+  <h2 class={heading}>Das Wichtigste in Kürze</h2>
+  <p>
+    Diese Webseite setzt für Besucherinnen und Besucher keine Cookies, verwendet
+    keine Analyse- oder Tracking-Werkzeuge und lädt keine Inhalte von fremden
+    Servern; auch die Schriften liegen auf unserem eigenen Server. Es gibt kein
+    Kontaktformular. Personenbezogene Daten fallen nur an, soweit es technisch
+    nötig ist, um Ihnen die Seite auszuliefern.
+  </p>
+
+  <h2 class={heading}>Verantwortlich</h2>
+  <address class="not-italic">
+    <p>{practice.name}</p>
+    <p>{address.street}</p>
+    <p>
+      {address.postalCode} {address.city}
+    </p>
+    <p>
+      Telefon:{' '}
+      <a href={`tel:${phone.international}`} class={link}>
+        {phone.display}
+      </a>
+    </p>
+    <p>
+      E-Mail:{' '}
+      <a href={`mailto:${email}`} class={link}>
+        {email}
+      </a>
+    </p>
+  </address>
+
+  <h2 class={heading}>Aufruf der Webseite und Hosting</h2>
+  <p>
+    Die Webseite wird bei Microsoft Azure (Dienst „Static Web Apps“) betrieben.
+    Vertragspartner ist die Microsoft Ireland Operations Limited, One Microsoft
+    Place, South County Business Park, Leopardstown, Dublin 18, Irland.
+    Microsoft verarbeitet die Daten als Auftragsverarbeiter nach unseren
+    Weisungen; dafür besteht ein Vertrag nach Art. 28 DSGVO.
+  </p>
+  <p>
+    Wenn Sie die Seite aufrufen, verarbeitet der Server zwangsläufig Ihre
+    IP-Adresse, Datum und Uhrzeit des Aufrufs, die aufgerufene Adresse und
+    Angaben Ihres Browsers, die er mit jeder Anfrage sendet. Ohne diese Daten
+    kann die Seite nicht ausgeliefert werden. Beim Laden holt die Seite außerdem
+    die aktuellen Öffnungszeiten und Hinweise von demselben Server; dabei fallen
+    keine weiteren Daten an. Wir selbst haben keine Zugriffsprotokolle
+    eingerichtet und werten keine Zugriffe aus. Microsoft kann kurzzeitig
+    Protokolle führen, um den Dienst sicher und stabil zu betreiben.
+  </p>
+  <p>
+    Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse
+    ist es, die Webseite sicher und zuverlässig bereitzustellen.
+  </p>
+  <p>
+    Die Server, die die Webseite ausliefern, stehen derzeit in den USA. Für die
+    USA besteht ein Angemessenheitsbeschluss der EU-Kommission (EU-US Data
+    Privacy Framework, Art. 45 DSGVO), nach dem die Microsoft Corporation
+    zertifiziert ist. Zusätzlich hat Microsoft die Standardvertragsklauseln der
+    EU-Kommission (Art. 46 DSGVO) vereinbart.
+  </p>
+
+  <h2 class={heading}>Cookies</h2>
+  <p>
+    Beim Besuch der Webseite werden keine Cookies gesetzt und keine Daten auf
+    Ihrem Gerät gespeichert.
+  </p>
+  <p>
+    Nur der geschützte Bereich, in dem die Praxis Öffnungszeiten und Hinweise
+    pflegt, verlangt eine Anmeldung mit einem Microsoft-Konto. Nach der
+    Anmeldung setzt Microsoft ein Cookie, das die Anmeldung für die Sitzung
+    festhält. Es ist für diesen Bereich technisch notwendig (§ 25 Abs. 2 Nr. 2
+    TDDDG) und betrifft nur Personen, die von der Praxis dafür freigeschaltet
+    wurden.
+  </p>
+
+  <h2 class={heading}>Kontakt per E-Mail oder Telefon</h2>
+  <p>
+    Wenn Sie uns anrufen oder schreiben, verarbeiten wir Ihre Angaben, um Ihr
+    Anliegen zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO,
+    soweit es um eine Behandlung oder einen Termin geht, sonst Art. 6 Abs. 1
+    lit. f DSGVO. Wir löschen die Angaben, wenn sie dafür nicht mehr nötig sind
+    und keine gesetzliche Aufbewahrungspflicht besteht.
+  </p>
+  <p>
+    E-Mails sind in der Regel nicht verschlüsselt. Bitte senden Sie uns deshalb
+    keine Gesundheitsdaten per E-Mail, sondern rufen Sie uns an.
+  </p>
+
+  <h2 class={heading}>Links zu anderen Seiten</h2>
+  <p>
+    Die Links „Route planen“ und „Karte in OpenStreetMap öffnen“ führen zu
+    OpenStreetMap. Erst wenn Sie einen solchen Link anklicken, verbindet sich
+    Ihr Browser mit dem fremden Server; dort gilt dessen Datenschutzerklärung.
+  </p>
+
+  <h2 class={heading}>Ihre Rechte</h2>
+  <p>
+    Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16),
+    Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und
+    Datenübertragbarkeit (Art. 20). Soweit wir Daten auf Grundlage von Art. 6
+    Abs. 1 lit. f DSGVO verarbeiten, können Sie aus Gründen, die sich aus Ihrer
+    besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO).
+    Wenden Sie sich dafür einfach an uns.
+  </p>
+  <p>
+    Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren
+    (Art. 77 DSGVO). Für uns zuständig ist die Landesbeauftragte für den
+    Datenschutz und für das Recht auf Akteneinsicht Brandenburg, Stahnsdorfer
+    Damm 77, 14532 Kleinmachnow.
+  </p>
+
+  <p class="text-muted pt-6 text-sm">Stand: Dezember 2026</p>
+</SimplePage>
