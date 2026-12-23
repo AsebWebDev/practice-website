@@ -3,13 +3,14 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, test } from 'vitest';
 import PracticePage from '../src/components/PracticePage.astro';
 
-test('the page says it is a draft and asks search engines to stay away', async () => {
+// The site is public at its Azure address before it moves to the
+// practice's domain; search engines must not list that address.
+test('the page asks search engines to stay away', async () => {
   const container = await AstroContainer.create();
   const html = await container.renderToString(PracticePage);
 
-  expect(html).toContain('Entwurf – die Seite ist noch nicht fertig.');
   expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
-  expect(html).toMatch(/<title>Entwurf: /);
+  expect(html).not.toContain('Entwurf');
 });
 
 test('robots.txt blocks every crawler from every path', async () => {
