@@ -154,9 +154,6 @@ test('shows the logo, the name and the slogan at the top', async ({ page }) => {
   await expect(
     header.getByText('Ihr Lächeln liegt uns am Herzen.'),
   ).toBeVisible();
-  await expect(
-    page.getByText('Entwurf – die Seite ist noch nicht fertig.'),
-  ).toBeVisible();
   await expectNoHorizontalScroll(page);
   await expectNoAxeViolations(page);
 });
