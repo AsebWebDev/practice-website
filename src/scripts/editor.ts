@@ -55,6 +55,10 @@ function dayFieldset(day: Weekday) {
   return $<HTMLFieldSetElement>(`fieldset[data-day="${day}"]`);
 }
 
+function byAppointmentBox(day: Weekday) {
+  return $<HTMLInputElement>('[data-by-appointment]', dayFieldset(day));
+}
+
 // Labels, error ids and paths depend on the position, so they are set
 // again after every addition or removal.
 function refreshDay(day: Weekday) {
@@ -78,9 +82,14 @@ function refreshDay(day: Weekday) {
     );
   });
 
-  $<HTMLElement>('[data-closed]', fieldset).hidden = rows.length > 0;
+  // A day by appointment has no hours. Its ranges stay in the form while
+  // hidden, so unticking the box brings them back.
+  const byAppointment = byAppointmentBox(day).checked;
+  $<HTMLElement>('[data-ranges]', fieldset).hidden = byAppointment;
+  $<HTMLElement>('[data-closed]', fieldset).hidden =
+    byAppointment || rows.length > 0;
   $<HTMLButtonElement>('[data-add-range]', fieldset).hidden =
-    rows.length >= maxRanges;
+    byAppointment || rows.length >= maxRanges;
 }
 
 function addRange(day: Weekday, range: RawRange = { from: '', to: '' }) {
@@ -143,13 +152,16 @@ function addNotice(
 }
 
 function readForm(): RawForm {
+  const byAppointment = weekdays.filter((day) => byAppointmentBox(day).checked);
   const days = Object.fromEntries(
     weekdays.map((day) => [
       day,
-      $$<HTMLLIElement>('[data-range]', dayFieldset(day)).map((row) => ({
-        from: $<HTMLInputElement>('[data-field="from"]', row).value,
-        to: $<HTMLInputElement>('[data-field="to"]', row).value,
-      })),
+      byAppointment.includes(day)
+        ? []
+        : $$<HTMLLIElement>('[data-range]', dayFieldset(day)).map((row) => ({
+            from: $<HTMLInputElement>('[data-field="from"]', row).value,
+            to: $<HTMLInputElement>('[data-field="to"]', row).value,
+          })),
     ]),
   ) as Record<Weekday, RawRange[]>;
 
@@ -164,10 +176,20 @@ function readForm(): RawForm {
     };
   });
 
-  return { days, note: $<HTMLTextAreaElement>('#note').value, notices };
+  return {
+    days,
+    byAppointment,
+    note: $<HTMLTextAreaElement>('#note').value,
+    notices,
+  };
 }
 
+// Where the problems on display sit, so that typing can take back the
+// ones that are fixed without raising new ones before the next save.
+let shownPaths = new Set<string>();
+
 function clearErrors() {
+  shownPaths = new Set();
   summary.hidden = true;
   $<HTMLUListElement>('ul', summary).replaceChildren();
   for (const element of $$<HTMLElement>('[aria-invalid]', form)) {
@@ -198,10 +220,12 @@ function fieldName(target: HTMLElement): string {
 
 /**
  * Puts each message next to its field and lists all of them at the top, so
- * screen reader users hear them and everyone can jump to the field.
+ * screen reader users hear them and everyone can jump to the field. After
+ * a save the focus moves to that list; while someone types it stays put.
  */
-function showErrors(issues: Issue[]) {
+function showErrors(issues: Issue[], { moveFocus = true } = {}) {
   clearErrors();
+  shownPaths = new Set(issues.map(issuePath));
   const list = $<HTMLUListElement>('ul', summary);
 
   for (const issue of issues) {
@@ -247,12 +271,33 @@ function showErrors(issues: Issue[]) {
   }
 
   summary.hidden = list.childElementCount === 0;
-  if (!summary.hidden) summary.focus();
+  if (!summary.hidden && moveFocus) summary.focus();
+}
+
+/**
+ * Checks the form again while problems are on display and drops those
+ * that are fixed. Problems that were not shown wait for the next save, so
+ * a half-typed time does not raise a message under the cursor.
+ */
+function recheckShownErrors() {
+  if (shownPaths.size === 0) return;
+
+  const checked = editableContentSchema.safeParse(toPayload(readForm()));
+  const remaining = checked.success
+    ? []
+    : checked.error.issues.filter((issue) => shownPaths.has(issuePath(issue)));
+
+  if (remaining.length === 0) {
+    clearErrors();
+  } else {
+    showErrors(remaining, { moveFocus: false });
+  }
 }
 
 function markDirty() {
   dirty = true;
   status.textContent = '';
+  recheckShownErrors();
 }
 
 async function save(event: SubmitEvent) {
@@ -326,10 +371,12 @@ async function isSignedIn(): Promise<boolean> {
 }
 
 type Content = {
+  // Null until the practice saves opening hours for the first time.
   openingHours: {
     days: Record<Weekday, RawRange[]>;
+    byAppointment?: Weekday[];
     note?: string;
-  };
+  } | null;
   notices: (Omit<RawNotice, 'from'> & { from?: string })[];
   version?: Record<string, string>;
 };
@@ -371,8 +418,13 @@ async function start() {
     return;
   }
 
+  const hours = content.openingHours;
+
   for (const day of weekdays) {
-    for (const range of content.openingHours.days[day]) addRange(day, range);
+    const box = byAppointmentBox(day);
+    box.checked = hours?.byAppointment?.includes(day) ?? false;
+    box.addEventListener('change', () => refreshDay(day));
+    for (const range of hours?.days[day] ?? []) addRange(day, range);
     refreshDay(day);
     $<HTMLButtonElement>('[data-add-range]', dayFieldset(day)).addEventListener(
       'click',
@@ -383,7 +435,7 @@ async function start() {
       },
     );
   }
-  $<HTMLTextAreaElement>('#note').value = content.openingHours.note ?? '';
+  $<HTMLTextAreaElement>('#note').value = hours?.note ?? '';
 
   for (const notice of content.notices) {
     addNotice({ ...notice, from: notice.from ?? '' });

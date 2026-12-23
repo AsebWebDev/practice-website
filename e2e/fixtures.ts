@@ -1,26 +1,18 @@
-import { readFileSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
-
-// Read directly: Playwright loads tests as native modules, and Node only
-// imports JSON with an import attribute that the site's code does not use.
-const readContent = (file: string): unknown =>
-  JSON.parse(
-    readFileSync(new URL(`../src/content/${file}`, import.meta.url), 'utf8'),
-  );
-
-type Range = { from: string; to: string };
-type Notice = { kind: string; text: string; from?: string; until: string };
+import type { Notice, OpeningHours } from '../src/content/schema.ts';
+import { sampleHours, sampleNotices } from '../tests/sample-content.ts';
 
 export type Content = {
-  openingHours: { days: Record<string, Range[]>; note?: string };
+  openingHours: OpeningHours | null;
   notices: Notice[];
   version: Record<string, string>;
 };
 
-export const builtContent: Content = {
-  openingHours: readContent('opening-hours.json') as Content['openingHours'],
-  notices: readContent('notices.json') as Notice[],
+/** What the API answers once the practice has saved hours and a notice. */
+export const savedContent: Content = {
+  openingHours: sampleHours,
+  notices: sampleNotices,
   version: {},
 };
 
@@ -55,7 +47,7 @@ export type Saved = { body: unknown };
  */
 export async function fakeApi(
   page: Page,
-  content: Content = builtContent,
+  content: Content = savedContent,
   answerSave: (body: unknown) => { status: number; json: unknown } = (
     body,
   ) => ({

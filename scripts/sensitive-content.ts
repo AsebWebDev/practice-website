@@ -50,3 +50,14 @@ export function findSensitive(file: string, content: string): Finding[] {
 
   return findings;
 }
+
+/**
+ * Whether git would treat this content as binary: it looks for a NUL byte
+ * in the first 8000 bytes. Binary files, such as images, are checked by
+ * name only. Their bytes can look like IDs by chance, and the metadata of
+ * an image can hold IDs of the tool that made it; an Azure ID shown in a
+ * screenshot sits in the pixels, where no text search finds it anyway.
+ */
+export function isBinary(content: Uint8Array): boolean {
+  return content.subarray(0, 8000).includes(0);
+}

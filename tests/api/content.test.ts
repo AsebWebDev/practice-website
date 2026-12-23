@@ -11,7 +11,7 @@ import {
   type StoredContent,
   type Version,
 } from '../../api/src/lib/store.ts';
-import { notices, openingHours } from '../../src/content';
+import { sampleHours } from '../sample-content.ts';
 
 /** Behaves like the table: every save gives each part a new version. */
 class MemoryStore implements ContentStore {
@@ -66,8 +66,8 @@ function request(body: unknown, header?: string, fetchSite?: string): Request {
 }
 
 const newHours = {
-  ...openingHours,
-  days: { ...openingHours.days, saturday: [{ from: '09:00', to: '12:00' }] },
+  ...sampleHours,
+  days: { ...sampleHours.days, saturday: [{ from: '09:00', to: '12:00' }] },
 };
 
 const newNotices = [
@@ -77,23 +77,45 @@ const newNotices = [
 const valid = { openingHours: newHours, notices: newNotices, version: {} };
 
 describe('reading', () => {
-  test('falls back to the built content when nothing is stored', async () => {
+  const noStore = {
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  };
+
+  test('answers with no hours and no notices when nothing is stored', async () => {
     const response = await getContent(new MemoryStore(), log);
 
-    expect(response.jsonBody).toEqual({ openingHours, notices, version: {} });
-    expect(response.headers).toEqual({
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
+    expect(response.status).toBeUndefined();
+    expect(response.jsonBody).toEqual({
+      openingHours: null,
+      notices: [],
+      version: {},
+    });
+    expect(response.headers).toEqual(noStore);
+  });
+
+  test('answers with what is stored, and its version', async () => {
+    const store = new MemoryStore();
+    store.content = { openingHours: newHours, notices: newNotices };
+    store.version = { openingHours: 'v3', notices: 'v3' };
+
+    const response = await getContent(store, log);
+
+    expect(response.jsonBody).toEqual({
+      openingHours: newHours,
+      notices: newNotices,
+      version: { openingHours: 'v3', notices: 'v3' },
     });
   });
 
-  test('falls back when no store is configured', async () => {
+  test('fails when no store is configured', async () => {
     const response = await getContent(undefined, log);
 
-    expect(response.jsonBody).toEqual({ openingHours, notices, version: {} });
+    expect(response.status).toBe(503);
+    expect(response.headers).toEqual(noStore);
   });
 
-  test('falls back when the store cannot be reached, and logs it', async () => {
+  test('fails when the store cannot be reached, and logs it', async () => {
     const broken: ContentStore = {
       read: () => Promise.reject(new Error('offline')),
       write: () => Promise.resolve({}),
@@ -102,21 +124,24 @@ describe('reading', () => {
 
     const response = await getContent(broken, log);
 
-    expect(response.jsonBody).toEqual({ openingHours, notices, version: {} });
+    expect(response.status).toBe(503);
+    expect(response.jsonBody).not.toHaveProperty('openingHours');
     expect(log.error).toHaveBeenCalledOnce();
   });
 
-  test('falls back per part when a stored part is invalid', async () => {
+  test('leaves out a stored part that is invalid, and logs it', async () => {
     const store = new MemoryStore();
     store.content = { openingHours: { days: 'broken' }, notices: newNotices };
+    log.error.mockClear();
 
     const response = await getContent(store, log);
 
     expect(response.jsonBody).toEqual({
-      openingHours,
+      openingHours: null,
       notices: newNotices,
       version: {},
     });
+    expect(log.error).toHaveBeenCalledOnce();
   });
 });
 

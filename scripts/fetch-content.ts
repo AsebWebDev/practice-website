@@ -1,10 +1,12 @@
-// Before a build in CI, replaces the opening hours and notices in
-// src/content/ with what the practice saved on the editing page, so the
-// HTML already shows the current state instead of correcting it in the
-// browser a moment later.
+// Before a build in CI, writes the opening hours and notices the practice
+// saved on the editing page into src/content/, so the HTML shows them
+// without waiting for the browser to ask the API.
 //
-// It never fails the build: without CONTENT_URL, when the API does not
-// answer, or when a part is invalid, the files from the repository stay.
+// Without CONTENT_URL, as in local builds and the checks, the files from
+// the repository stay: no opening hours and no notices. With it, the
+// command fails when the API does not answer or answers with something
+// invalid. The deployment then stops and the running site stays, rather
+// than replacing it with one that lacks the practice's content.
 
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -40,31 +42,24 @@ if (!url) {
 } else {
   try {
     const parts = validLiveParts(await fetchBody());
-    const written: string[] = [];
+    if (!parts) throw new Error('the answer is not valid content');
 
-    if (parts.openingHours) {
-      await writeFile(
-        join(contentDir, 'opening-hours.json'),
-        `${JSON.stringify(parts.openingHours, null, 2)}\n`,
-      );
-      written.push('opening hours');
-    }
-    if (parts.notices) {
-      await writeFile(
-        join(contentDir, 'notices.json'),
-        `${JSON.stringify(parts.notices, null, 2)}\n`,
-      );
-      written.push('notices');
-    }
+    await writeFile(
+      join(contentDir, 'opening-hours.json'),
+      `${JSON.stringify(parts.openingHours, null, 2)}\n`,
+    );
+    await writeFile(
+      join(contentDir, 'notices.json'),
+      `${JSON.stringify(parts.notices, null, 2)}\n`,
+    );
 
     console.log(
-      written.length > 0
-        ? `Using the saved ${written.join(' and ')} from ${url}.`
-        : `Nothing valid at ${url}; using the content from the repository.`,
+      parts.openingHours
+        ? `Using the saved opening hours and notices from ${url}.`
+        : `No opening hours saved at ${url} yet; using the saved notices.`,
     );
   } catch (error) {
-    console.warn(
-      `Could not load ${url} (${String(error)}); using the content from the repository.`,
-    );
+    console.error(`Could not load the content from ${url}: ${String(error)}`);
+    process.exitCode = 1;
   }
 }

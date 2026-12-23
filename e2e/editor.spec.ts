@@ -13,6 +13,8 @@ test.beforeEach(async ({ page }) => {
 
 const day = (page: Page, name: string) =>
   page.getByRole('group', { name, exact: true });
+const byAppointment = (page: Page, name: string) =>
+  day(page, name).getByRole('checkbox', { name: 'nach Vereinbarung' });
 
 async function openAsEditor(page: Page) {
   await signIn(page, ['editor']);
@@ -77,6 +79,8 @@ test('loads the current content into the form', async ({ page }) => {
     '18:00',
   );
   await expect(day(page, 'Samstag')).toContainText('geschlossen');
+  await expect(byAppointment(page, 'Freitag')).toBeChecked();
+  await expect(byAppointment(page, 'Montag')).not.toBeChecked();
   await expect(page.getByLabel('Text (höchstens 300 Zeichen)')).toHaveValue(
     /23\. Dezember/,
   );
@@ -109,6 +113,46 @@ test('lists every problem, next to the field and at the top', async ({
   // A link in the summary moves focus to the field.
   await summary.getByRole('link', { name: /Letzter Tag/ }).click();
   await expect(page.getByLabel('Letzter Tag').last()).toBeFocused();
+});
+
+test('takes back a message as soon as its field is fixed', async ({ page }) => {
+  await openAsEditor(page);
+
+  const mondayFrom = day(page, 'Montag').getByLabel('Montag, Zeitraum 2, von');
+  await mondayFrom.fill('11:00');
+  await page.getByRole('button', { name: 'Hinweis hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+
+  const summary = page.locator('[data-error-summary]');
+  await expect(summary.getByRole('link')).toHaveCount(3);
+
+  // Fixing Monday removes its message, and the cursor stays in the field.
+  await mondayFrom.fill('14:00');
+  await expect(mondayFrom).toBeFocused();
+  await expect(summary.getByRole('link')).toHaveText([
+    'Hinweis 2, Text: Bitte einen Text eingeben.',
+    'Hinweis 2, Letzter Tag: Bitte ein Datum wählen.',
+  ]);
+  await expect(
+    day(page, 'Montag').locator('[data-error]:not([hidden])'),
+  ).toHaveCount(0);
+
+  // A new problem made while typing waits for the next save.
+  await day(page, 'Dienstag').getByLabel('Dienstag, bis').fill('');
+  await expect(summary.getByRole('link')).toHaveCount(2);
+
+  const text = page
+    .getByRole('textbox', { name: 'Text (höchstens 300 Zeichen)' })
+    .last();
+  await text.fill('Praxis geschlossen');
+  await expect(text).not.toHaveAttribute('aria-invalid');
+  await page.getByLabel('Letzter Tag').last().fill('2027-01-08');
+  await expect(summary).toBeHidden();
+
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(summary.getByRole('link')).toHaveText([
+    'Dienstag, bis: Bitte eine Uhrzeit wie 08:30 eingeben.',
+  ]);
 });
 
 test('saves the changes with the version it started from', async ({ page }) => {
@@ -166,11 +210,72 @@ test('moves focus back to the add button after removing a range', async ({
 }) => {
   await openAsEditor(page);
 
-  const friday = day(page, 'Freitag');
-  await friday.getByRole('button', { name: 'Freitag entfernen' }).click();
+  const wednesday = day(page, 'Mittwoch');
+  await wednesday.getByRole('button', { name: 'Mittwoch entfernen' }).click();
 
+  await expect(wednesday).toContainText('geschlossen');
+  await expect(
+    wednesday.getByRole('button', { name: 'Zeitraum hinzufügen' }),
+  ).toBeFocused();
+});
+
+test('sets any day to "nach Vereinbarung" and back', async ({ page }) => {
+  const saved = await openAsEditor(page);
+
+  // Ticked, a day hides its hours and cannot get new ones.
+  const tuesday = day(page, 'Dienstag');
+  await byAppointment(page, 'Dienstag').check();
+  await expect(tuesday.getByLabel('Dienstag, von')).toBeHidden();
+  await expect(
+    tuesday.getByRole('button', { name: 'Zeitraum hinzufügen' }),
+  ).toBeHidden();
+  await expect(tuesday.getByText('geschlossen')).toBeHidden();
+
+  // Unticked, a day without hours is closed again.
+  const friday = day(page, 'Freitag');
+  await byAppointment(page, 'Freitag').uncheck();
   await expect(friday).toContainText('geschlossen');
   await expect(
     friday.getByRole('button', { name: 'Zeitraum hinzufügen' }),
-  ).toBeFocused();
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect.poll(() => saved.length).toBe(1);
+  expect(saved[0]?.body).toMatchObject({
+    openingHours: {
+      days: { tuesday: [], friday: [] },
+      byAppointment: ['tuesday'],
+    },
+  });
+
+  // Unticking again brings the hours back that were only hidden.
+  await byAppointment(page, 'Dienstag').uncheck();
+  await expect(tuesday.getByLabel('Dienstag, von')).toHaveValue('08:00');
+  await expectNoAxeViolations(page);
+});
+
+test('starts with an empty week when no hours were saved yet', async ({
+  page,
+}) => {
+  await signIn(page, ['editor']);
+  const saved = await fakeApi(page, {
+    openingHours: null,
+    notices: [],
+    version: {},
+  });
+  await page.goto('/pflege/');
+
+  const monday = day(page, 'Montag');
+  await expect(monday).toContainText('geschlossen');
+  await expect(byAppointment(page, 'Freitag')).not.toBeChecked();
+
+  await monday.getByRole('button', { name: 'Zeitraum hinzufügen' }).click();
+  await monday.getByLabel('Montag, von').fill('08:00');
+  await monday.getByLabel('Montag, bis').fill('13:00');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+
+  await expect.poll(() => saved.length).toBe(1);
+  expect(saved[0]?.body).toMatchObject({
+    openingHours: { days: { monday: [{ from: '08:00', to: '13:00' }] } },
+  });
 });
