@@ -4,13 +4,14 @@ import '../styles/global.css';
 import About from './About.astro';
 import Button from './Button.astro';
 import Contact from './Contact.astro';
-import DraftBanner from './DraftBanner.astro';
 import Favicon from './Favicon.astro';
 import Logo from './Logo.astro';
 import Notices from './Notices.astro';
 import OpeningHours from './OpeningHours.astro';
 import Section from './Section.astro';
 import Services from './Services.astro';
+
+const description = `${practice.name} in ${practice.address.city}: Öffnungszeiten, Leistungen und Kontakt.`;
 ---
 
 <!doctype html>
@@ -18,8 +19,8 @@ import Services from './Services.astro';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Entwurf: {practice.name}</title>
-    <meta name="description" content={practice.greeting} />
+    <title>{practice.name}</title>
+    <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
     <Favicon />
   </head>
@@ -30,8 +31,6 @@ import Services from './Services.astro';
     >
       Zum Inhalt springen
     </a>
-
-    <DraftBanner />
 
     <header class="bg-tint">
       <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
@@ -44,12 +43,14 @@ import Services from './Services.astro';
             <p class="text-muted mt-2 text-lg">{practice.slogan}</p>
           </div>
         </div>
-        <p class="mt-6 max-w-prose text-lg">{practice.greeting}</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button href={`tel:${practice.phone.international}`}>
             Anrufen: {practice.phone.display}
           </Button>
-          <Button href={practice.directions.mapUrl} variant="secondary">
+          <Button href="#oeffnungszeiten" variant="secondary">
+            Öffnungszeiten
+          </Button>
+          <Button href={practice.mapUrl} variant="secondary">
             Route planen
           </Button>
         </div>
@@ -59,16 +60,16 @@ import Services from './Services.astro';
     <Notices />
 
     <main id="inhalt">
-      <Section id="oeffnungszeiten" title="Öffnungszeiten">
-        <OpeningHours />
+      <Section id="praxis" title="Über die Praxis">
+        <About />
       </Section>
       <Section id="leistungen" title="Unsere Leistungen" tinted>
         <Services />
       </Section>
-      <Section id="praxis" title="Über die Praxis">
-        <About />
+      <Section id="oeffnungszeiten" title="Öffnungszeiten">
+        <OpeningHours />
       </Section>
-      <Section id="kontakt" title="Kontakt und Anfahrt" tinted>
+      <Section id="kontakt" title="Kontakt" tinted>
         <Contact />
       </Section>
     </main>
@@ -77,8 +78,16 @@ import Services from './Services.astro';
       <div class="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-8 text-sm sm:flex-row sm:justify-between sm:px-6">
         <p>{practice.name}</p>
         <ul class="flex flex-col gap-2 sm:flex-row sm:gap-6">
-          <li>Impressum (folgt)</li>
-          <li>Datenschutz (folgt)</li>
+          <li>
+            <a href="/impressum/" class="underline">
+              Impressum
+            </a>
+          </li>
+          <li>
+            <a href="/datenschutz/" class="underline">
+              Datenschutz
+            </a>
+          </li>
         </ul>
       </div>
     </footer>

@@ -1,17 +1,11 @@
 ---
 import { practice } from '../content';
 
-const { address, phone, email, directions } = practice;
-
-const details = [
-  { term: 'Bus und Bahn', text: directions.publicTransport },
-  { term: 'Parken', text: directions.parking },
-  { term: 'Barrierefreiheit', text: directions.accessibility },
-];
+const { address, phone, email, mapUrl } = practice;
 ---
 
-<div class="grid gap-8 lg:grid-cols-2">
-  <div class="space-y-6">
+<div class="max-w-xl space-y-6">
+  <div>
     <address class="not-italic">
       <p class="font-semibold">{practice.name}</p>
       <p>{address.street}</p>
@@ -19,7 +13,15 @@ const details = [
         {address.postalCode} {address.city}
       </p>
     </address>
+    <a
+      href={mapUrl}
+      class="text-accent-strong mt-1 inline-block py-2 font-semibold underline"
+    >
+      Karte in OpenStreetMap öffnen
+    </a>
+  </div>
 
+  <div>
     <dl class="space-y-2">
       <div>
         <dt class="mr-1 inline font-semibold">Telefon:</dt>
@@ -48,24 +50,5 @@ const details = [
       Bitte senden Sie uns keine Gesundheitsdaten per E-Mail. E-Mails sind in
       der Regel nicht verschlüsselt. Rufen Sie uns dafür lieber an.
     </p>
-
-    <dl class="space-y-4">
-      {details.map(({ term, text }) => (
-        <div>
-          <dt class="font-semibold">{term}</dt>
-          <dd class="text-muted">{text}</dd>
-        </div>
-      ))}
-    </dl>
-  </div>
-
-  <div class="border-line bg-tint flex min-h-64 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed p-6 text-center">
-    <p class="text-muted text-sm">Kartenausschnitt folgt</p>
-    <a
-      href={directions.mapUrl}
-      class="text-accent-strong inline-block py-2 font-semibold underline"
-    >
-      Karte in OpenStreetMap öffnen
-    </a>
   </div>
 </div>

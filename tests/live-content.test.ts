@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { notices, openingHours } from '../src/content';
 import { isLiveContent } from '../src/lib/live-content.ts';
+import { sampleHours, sampleNotices } from './sample-content.ts';
 
-const valid = { openingHours, notices };
+const openingHours = sampleHours;
+const valid = { openingHours, notices: sampleNotices };
 
 describe('isLiveContent', () => {
   test('accepts what the API returns', () => {
@@ -13,6 +14,10 @@ describe('isLiveContent', () => {
         notices: [{ kind: 'info', text: 'Hinweis', until: '2027-01-01' }],
       }),
     ).toBe(true);
+  });
+
+  test('accepts an answer without saved opening hours', () => {
+    expect(isLiveContent({ openingHours: null, notices: [] })).toBe(true);
   });
 
   test.each([
@@ -36,6 +41,11 @@ describe('isLiveContent', () => {
         },
       },
     ],
+    [
+      'days by appointment that are not a list',
+      { ...valid, openingHours: { ...openingHours, byAppointment: 'friday' } },
+    ],
+    ['missing opening hours', { notices: [] }],
     ['notices that are not a list', { ...valid, notices: {} }],
     [
       'a notice without text',

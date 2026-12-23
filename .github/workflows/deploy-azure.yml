@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
+    inputs:
+      first_deploy:
+        description: First deployment to a new app, which has no API to read the content from yet
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -43,8 +48,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Puts what the practice saved into the content files before the
-      # build. Never fails the run: without an answer the files stay.
+      # build. Fails when the API gives no answer, so the running site
+      # stays instead of one without the practice's opening hours.
       - run: pnpm fetch-content
+        if: ${{ !inputs.first_deploy }}
         env:
           CONTENT_URL: ${{ vars.AZURE_SITE_URL }}/api/content
 

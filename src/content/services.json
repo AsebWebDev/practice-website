@@ -1,32 +1,59 @@
 [
   {
-    "icon": "checkup",
-    "title": "Vorsorge und Prophylaxe",
-    "description": "Regelmäßige Kontrollen helfen, Probleme früh zu erkennen. Bei der professionellen Zahnreinigung entfernen wir Beläge, die die Zahnbürste nicht erreicht."
+    "title": "Ästhetische Zahnmedizin",
+    "paragraphs": [
+      "Es gibt viele Gründe, sich der ästhetischen Zahnmedizin zuzuwenden. Vollkeramische, metallfreie Versorgungen sind dabei besonders bioverträglich und durch ihre natürliche Lichtdurchlässigkeit optisch kaum von echter Zahnsubstanz zu unterscheiden. Egal mit welchem Anliegen Sie zu uns kommen, in jedem Fall ist es uns wichtig, nicht nur ein vollkommenes Bild zu schaffen, sondern die Gesunderhaltung der Zähne sicher zu stellen."
+    ]
   },
   {
-    "icon": "filling",
-    "title": "Füllungen",
-    "description": "Wir behandeln Karies so schonend wie möglich. Welches Material für Ihre Füllung in Frage kommt, besprechen wir vorher mit Ihnen."
+    "title": "Bleaching",
+    "paragraphs": [
+      "Weiße Zähne wirken lebendig, jung und steigern das Selbstbewusstsein.",
+      "Oft verändert sich jedoch die Farbe der Zähne im Laufe des Lebens und sie wirken dunkler oder gelblich.",
+      "Bestimmte Nahrungsmittel oder die Einnahme bestimmter Medikamente können zur Einlagerung von Farbpigmenten in den Zahnschmelz führen.",
+      "Mittels eines schonenden Verfahrens von Philips ZOOM, unter Schutz des Zahnfleisches, werden diese herausgelöst und die Zähne werden heller."
+    ]
   },
   {
-    "icon": "prosthetics",
-    "title": "Zahnersatz",
-    "description": "Kronen, Brücken und Prothesen ersetzen fehlende oder stark beschädigte Zähne. Wir beraten Sie zu den Möglichkeiten und zu den Kosten."
+    "title": "Moderne Endodontie",
+    "paragraphs": [
+      "Ihr eigener, natürlicher Zahn ist durch nichts Besseres zu ersetzen. Deshalb setzen wir mit einer modernen Wurzelkanalbehandlung alles daran, ihn langfristig für Sie zu erhalten. Um die feinen Kanäle im Zahninneren besonders sanft und gründlich zu reinigen, sind entsprechendes Fachwissen, eine spezielle technische Ausstattung, besondere Instrumente und Materialien, viel Zeit und im wahrsten Sinne des Wortes sehr viel „Fingerspitzengefühl“ erforderlich."
+    ]
   },
   {
-    "icon": "root-canal",
-    "title": "Wurzelbehandlung",
-    "description": "Ist der Zahnnerv entzündet, kann eine Wurzelbehandlung den Zahn häufig erhalten. Die Behandlung erfolgt unter örtlicher Betäubung."
+    "title": "Parodontitis",
+    "paragraphs": [
+      "Häufig fällt erst bei der zahnärztlichen Kontrolluntersuchung eine chronische Entzündung des Zahnhalteapparates – eine Parodontitis – auf. Diese Erkrankung verläuft zunächst schmerzfrei und bleibt deshalb anfangs oft unbemerkt oder beginnt meist mit harmlosen Symptomen, wie Zahnfleischbluten und freiliegenden, überempfindlichen Zahnhälsen.",
+      "Besondere Erkrankungsformen und weit fortgeschrittene Schweregrade der Parodontitis brauchen langjährig intensive Betreuung.",
+      "In unserer Praxis sind Sie in guten Händen: Eine speziell qualifizierte Dentalhygienikerin mit langjähriger Berufserfahrung kümmert sich mit großer Sorgfalt, modernen Methoden und viel Erfahrung um den langfristigen Erhalt Ihrer eigenen Zähne – für Ihre Mundgesundheit und Ihr Wohlbefinden.",
+      "Hand in Hand mit unseren Zahnärzten entwickelt sie ein individuelles Therapie- und Nachsorgekonzept für Sie."
+    ]
   },
   {
-    "icon": "children",
-    "title": "Kinderzahnheilkunde",
-    "description": "Kinder lernen die Praxis bei uns in ihrem eigenen Tempo kennen. Wir erklären jeden Schritt in Worten, die sie verstehen."
+    "title": "Professionelle Zahnreinigung (PZR)",
+    "paragraphs": [
+      "Eine regelmäßige Professionelle Zahnreinigung ist die beste Investition in Ihre langfristige Zahngesundheit. Dabei entfernt unsere erfahrene Prophylaxe-Expertin hartnäckige Beläge auch an Stellen, die Sie mit der Zahnbürste nicht erreichen. Das senkt Ihr Risiko für Karies und Parodontitis erheblich und sorgt für ein spürbar glattes, frisches Mundgefühl. Dank unseres schonenden Airflow-Geräts lösen wir selbst feinste Verfärbungen sanft und schmerzfrei, sodass Ihre Zähne ihr natürliches Strahlen zurückerhalten."
+    ]
   },
   {
-    "icon": "anxiety",
-    "title": "Behandlung bei Zahnarztangst",
-    "description": "Viele Menschen gehen ungern zum Zahnarzt. Sagen Sie uns Bescheid, dann planen wir mehr Zeit ein und besprechen jeden Schritt, bevor wir beginnen."
+    "title": "Praxiseigenes Labor",
+    "paragraphs": [
+      "In unserem hauseigenen Dentallabor verbinden wir traditionelles Handwerk mit einem modernen, digitalen Workflow für Ihren maßgeschneiderten Zahnersatz.",
+      "Ein besonderer Vorteil für Sie: Bei notwendigen Reparaturen oder Anpassungen an Ihrem Zahnersatz profitieren Sie von extrem kurzen Wegen und einem deutlich geringeren Zeitaufwand – oft können wir Ihnen noch am selben Tag helfen. So verlassen Sie unsere Praxis schnell wieder mit einem sicheren und unbeschwerten Lächeln."
+    ]
+  },
+  {
+    "title": "Schlafapnoe-Schienen",
+    "paragraphs": [
+      "Nächtliche Atemaussetzer (obstruktive Schlafapnoe) führen zu Tagesmüdigkeit und stellen ein ernstes Gesundheitsrisiko dar. Mit einer maßgefertigten Schlafapnoe-Schiene (Unterkieferprotrusionsschiene) bieten wir Ihnen eine komfortable und wirksame Alternative zur Atemmaske: Sie hält den Unterkiefer sanft vorn, verhindert das Zurückfallen der Zunge und hält Ihre Atemwege im Schlaf zuverlässig frei.",
+      "Unter bestimmten Voraussetzungen übernehmen die gesetzlichen Krankenkassen in der Regel die Kosten für die Schienentherapie.",
+      "Sprechen Sie uns gerne an – gemeinsam mit Ihrem Schlafmediziner sorgen wir für Ihre gesunde Nachtruhe!"
+    ]
+  },
+  {
+    "title": "Kindervorsorge & Individualprophylaxe",
+    "paragraphs": [
+      "Gesunde Zähne sind der beste Start ins Leben – deshalb begleiten wir Ihre Kinder schon ab dem ersten Milchzahn einfühlsam und spielerisch. Ab dem 6. Lebensjahr greift unsere Individualprophylaxe (IP), die speziell auf den Zahnwechsel und die neuen bleibenden Zähne abgestimmt ist. In unserer Zahnputzschule zeigen wir Ihrem Kind altersgerecht die richtige Putztechnik und machen Beläge sichtbar. Ergänzende Schutzmaßnahmen wie die Fluoridierung bewahren die jungen Zähne zuverlässig vor Karies."
+    ]
   }
 ]

@@ -8,7 +8,7 @@
 // was force-added past .gitignore is caught as well.
 
 import { execFileSync } from 'node:child_process';
-import { findSensitive, type Finding } from './sensitive-content.ts';
+import { findSensitive, isBinary, type Finding } from './sensitive-content.ts';
 
 const staged = process.argv.includes('--staged');
 
@@ -26,13 +26,10 @@ const files = (
 const findings: Finding[] = [];
 
 for (const file of files) {
-  let content: string;
-  try {
-    content = git('show', `:${file}`);
-  } catch {
-    // A file git cannot show as text, such as a binary, is checked by name only.
-    content = '';
-  }
+  const bytes = execFileSync('git', ['show', `:${file}`], {
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const content = isBinary(bytes) ? '' : bytes.toString('utf8');
   findings.push(...findSensitive(file, content));
 }
 

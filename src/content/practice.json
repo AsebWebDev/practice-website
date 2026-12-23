@@ -1,25 +1,23 @@
 {
   "name": "Zahnarztpraxis Maria Schuch",
   "slogan": "Ihr Lächeln liegt uns am Herzen.",
-  "greeting": "Willkommen in unserer Praxis. Wir nehmen uns Zeit für Sie und erklären jede Behandlung in Ruhe.",
-  "about": [
-    "Unsere Praxis gibt es seit 2012. Wir behandeln Erwachsene und Kinder und legen Wert darauf, dass Sie verstehen, was wir tun und warum.",
-    "Zum Team gehören neben Maria Schuch zwei zahnmedizinische Fachangestellte. Wir sprechen Deutsch und Englisch."
-  ],
+  "about": {
+    "salutation": "Liebe Patientinnen und Patienten,",
+    "paragraphs": [
+      "ich freue mich sehr, Sie zu informieren, dass ich seit dem 01.01.2027 die Zahnarztpraxis von Herrn Vogel übernommen habe. Mein herzlicher Dank gilt Herrn Vogel für sein langjähriges Engagement sowie für die vertrauensvolle und reibungslose Übergabe der Praxis.",
+      "Für Sie bleibt vieles vertraut: Unser gewohntes Praxisteam ist weiterhin für Sie da – so verbinden wir Bewährtes mit neuen Akzenten für Ihre Zahngesundheit. Ich blicke mit großer Vorfreude auf den persönlichen Austausch und das Miteinander auf Augenhöhe mit Ihnen – ebenso wie auf die neuen beruflichen Möglichkeiten an diesem Standort. Vielen Dank für Ihr Vertrauen – ich freue mich darauf, Sie persönlich begrüßen zu dürfen!"
+    ],
+    "signature": "Maria Schuch"
+  },
   "address": {
-    "street": "Beispielstraße 12",
-    "postalCode": "10115",
-    "city": "Berlin"
+    "street": "Ötztaler Str. 11",
+    "postalCode": "16341",
+    "city": "Panketal OT Zepernick"
   },
   "phone": {
-    "display": "030 23125 482",
-    "international": "+493023125482"
+    "display": "030 9447005",
+    "international": "+49309447005"
   },
-  "email": "praxis@zahnarzt-schuch.example",
-  "directions": {
-    "publicTransport": "U-Bahn U6 bis Beispielplatz, von dort drei Minuten zu Fuß. Die Buslinie 142 hält direkt vor dem Haus.",
-    "parking": "Zwei Kundenparkplätze im Hof. Weitere Parkplätze finden Sie in der Seitenstraße.",
-    "accessibility": "Die Praxis liegt im Erdgeschoss und ist stufenlos erreichbar. Ein barrierefreies WC ist vorhanden.",
-    "mapUrl": "https://www.openstreetmap.org/?mlat=52.5320&mlon=13.3880#map=17/52.5320/13.3880"
-  }
+  "email": "info@zahnarztpraxis-schuch.de",
+  "mapUrl": "https://www.openstreetmap.org/?mlat=52.64890&mlon=13.53494#map=18/52.64890/13.53494"
 }

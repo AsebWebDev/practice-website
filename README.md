@@ -49,9 +49,11 @@ The digest pins Azurite 3.37.0.
 
 ## Content
 
-Opening hours, notices, services and practice details live in `src/content/` and are checked against `src/content/schema.ts` at build time. A file that fails the check stops the build, and the published site stays as it is.
+Services and practice details live in `src/content/` and are checked against `src/content/schema.ts` at build time. A file that fails the check stops the build, and the published site stays as it is.
 
-Opening hours and notices are edited on `/pflege/` and stored in Azure Table Storage; the site loads them from `/api/content`. To put the saved state into the HTML as well, run `CONTENT_URL=https://<site>/api/content pnpm fetch-content` before `pnpm build`. It overwrites the two JSON files in the working tree, so it is meant for CI. When the API does not answer or a part is invalid, the files from the repository stay and the build goes on.
+Opening hours and notices exist only in Azure Table Storage: they are edited on `/pflege/`, and the site loads them from `/api/content`. The repository holds none (`opening-hours.json` is `null`, `notices.json` is empty), so the site never shows hours the practice did not enter. Without hours the page asks visitors to call.
+
+To put the saved state into the HTML as well, run `CONTENT_URL=https://<site>/api/content pnpm fetch-content` before `pnpm build`. It overwrites the two JSON files in the working tree, so it is meant for CI. When the API does not answer or answers with invalid content, it fails, and the deployment stops with the running site left as it is. The first deployment to a new Static Web App has no API to ask yet; start the deploy workflow by hand with `first_deploy` ticked.
 
 ## Infrastructure
 

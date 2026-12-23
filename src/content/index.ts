@@ -2,8 +2,8 @@ import noticesData from './notices.json';
 import openingHoursData from './opening-hours.json';
 import practiceData from './practice.json';
 import {
+  builtOpeningHoursSchema,
   noticesSchema,
-  openingHoursSchema,
   parseContent,
   practiceSchema,
   servicesSchema,
@@ -17,7 +17,7 @@ export const practice = parseContent(
 );
 
 export const openingHours = parseContent(
-  openingHoursSchema,
+  builtOpeningHoursSchema,
   openingHoursData,
   'opening-hours.json',
 );

@@ -1,14 +1,23 @@
 ---
-import { openingHours } from '../content';
+import { openingHours, practice } from '../content';
 import { berlinToday } from '../lib/dates.ts';
-import { formatRange, weekdayLabels } from '../lib/opening-hours.ts';
+import {
+  byAppointmentLabel,
+  closedLabel,
+  formatRange,
+  weekdayLabels,
+} from '../lib/opening-hours.ts';
 import { weekdays } from '../lib/weekdays.ts';
 
 const today = berlinToday(new Date()).weekday;
+const byAppointment = new Set(openingHours?.byAppointment);
 ---
 
-<div class="max-w-xl">
-  <table class="opening-hours w-full border-collapse text-left">
+<div class="max-w-xl" data-opening-hours>
+  <table
+    class="opening-hours w-full border-collapse text-left"
+    hidden={!openingHours}
+  >
     <caption class="sr-only">Öffnungszeiten nach Wochentag</caption>
     <thead class="sr-only">
       <tr>
@@ -18,7 +27,7 @@ const today = berlinToday(new Date()).weekday;
     </thead>
     <tbody>
       {weekdays.map((day) => {
-        const ranges = openingHours.days[day];
+        const ranges = openingHours?.days[day] ?? [];
 
         return (
           <tr
@@ -34,22 +43,40 @@ const today = berlinToday(new Date()).weekday;
               </span>
             </th>
             <td class="px-2 py-3 align-top sm:px-3">
-              {ranges.length === 0 ? (
-                <span class="text-muted">geschlossen</span>
-              ) : (
-                ranges.map((range) => (
-                  <span class="block whitespace-nowrap">
-                    {formatRange(range)}
-                  </span>
-                ))
-              )}
+              {openingHours &&
+                (byAppointment.has(day) ? (
+                  <span>{byAppointmentLabel}</span>
+                ) : ranges.length === 0 ? (
+                  <span class="text-muted">{closedLabel}</span>
+                ) : (
+                  ranges.map((range) => (
+                    <span class="block whitespace-nowrap">
+                      {formatRange(range)}
+                    </span>
+                  ))
+                ))}
             </td>
           </tr>
         );
       })}
     </tbody>
   </table>
-  <p class="text-muted mt-4" data-hours-note hidden={!openingHours.note}>
-    {openingHours.note}
+  <p class="text-muted mt-4" data-hours-note hidden={!openingHours?.note}>
+    {openingHours?.note}
+  </p>
+  {/* Shown by the page script while it asks for the hours, when the page
+      was built without any. */}
+  <p data-hours-loading hidden>
+    Die Öffnungszeiten werden geladen …
+  </p>
+  <p data-hours-missing hidden={!!openingHours}>
+    Die Öffnungszeiten können gerade nicht angezeigt werden. Bitte rufen Sie uns
+    an:{' '}
+    <a
+      href={`tel:${practice.phone.international}`}
+      class="text-accent-strong whitespace-nowrap underline"
+    >
+      {practice.phone.display}
+    </a>
   </p>
 </div>
