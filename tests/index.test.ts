@@ -41,10 +41,13 @@ describe('the start page', () => {
     );
   });
 
-  test('links to the privacy policy from the footer', () => {
+  test.each([
+    ['/impressum/', 'Impressum'],
+    ['/datenschutz/', 'Datenschutz'],
+  ])('links to %s from the footer', (href, text) => {
     const footer = html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? '';
 
-    expect(footer).toMatch(/href="\/datenschutz\/"[^>]*>\s*Datenschutz\s*</);
+    expect(footer).toMatch(new RegExp(`href="${href}"[^>]*>\\s*${text}\\s*<`));
   });
 
   test('offers a phone link that dials the number', () => {

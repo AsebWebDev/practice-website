@@ -211,19 +211,24 @@ test('opens a service description by click and by keyboard', async ({
   await expectNoAxeViolations(page);
 });
 
-test('reaches the privacy policy from the footer', async ({ page }) => {
-  await fakeApi(page, savedContent);
-  await page.goto('/');
-  await page
-    .getByRole('contentinfo')
-    .getByRole('link', { name: 'Datenschutz' })
-    .click();
+for (const [link, title] of [
+  ['Impressum', 'Impressum'],
+  ['Datenschutz', 'Datenschutzerklärung'],
+]) {
+  test(`reaches the page "${title}" from the footer`, async ({ page }) => {
+    await fakeApi(page, savedContent);
+    await page.goto('/');
+    await page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: link })
+      .click();
 
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Datenschutzerklärung' }),
-  ).toBeVisible();
-  await expectNoAxeViolations(page);
+    await expect(
+      page.getByRole('heading', { level: 1, name: title }),
+    ).toBeVisible();
+    await expectNoAxeViolations(page);
 
-  await page.setViewportSize({ width: 320, height: 800 });
-  await expectNoHorizontalScroll(page);
-});
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expectNoHorizontalScroll(page);
+  });
+}

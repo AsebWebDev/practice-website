@@ -1,0 +1,93 @@
+---
+import SimplePage from '../components/SimplePage.astro';
+import { practice } from '../content';
+
+const { address, phone, email } = practice;
+const heading = 'font-heading pt-6 text-xl font-semibold sm:text-2xl';
+const link = 'text-accent-strong underline';
+
+const rules = [
+  {
+    name: 'Zahnheilkundegesetz (ZHG)',
+    href: 'https://www.gesetze-im-internet.de/zhg/',
+  },
+  {
+    name: 'Gebührenordnung für Zahnärzte (GOZ)',
+    href: 'https://www.gesetze-im-internet.de/goz_1987/',
+  },
+  {
+    name: 'Heilberufsgesetz des Landes Brandenburg (HeilBerG)',
+    href: 'https://bravors.brandenburg.de/gesetze/heilberg',
+  },
+  {
+    name: 'Berufsordnung der Landeszahnärztekammer Brandenburg',
+    href: 'https://www.die-brandenburger-zahnaerzte.de/',
+  },
+];
+---
+
+<SimplePage title="Impressum">
+  <p>
+    <a href="/" class={link}>
+      Zur Startseite
+    </a>
+  </p>
+
+  <h2 class={heading}>Angaben nach § 5 DDG</h2>
+  <address class="not-italic">
+    <p>{practice.name}</p>
+    <p>Maria Schuch</p>
+    <p>{address.street}</p>
+    <p>
+      {address.postalCode} {address.city}
+    </p>
+  </address>
+
+  <h2 class={heading}>Kontakt</h2>
+  <p>
+    Telefon:{' '}
+    <a href={`tel:${phone.international}`} class={link}>
+      {phone.display}
+    </a>
+  </p>
+  <p>
+    E-Mail:{' '}
+    <a href={`mailto:${email}`} class={link}>
+      {email}
+    </a>
+  </p>
+
+  <h2 class={heading}>Berufsbezeichnung</h2>
+  <p>Zahnärztin, verliehen in der Bundesrepublik Deutschland</p>
+
+  <h2 class={heading}>Zuständige Kammer</h2>
+  <address class="not-italic">
+    <p>Landeszahnärztekammer Brandenburg KdöR</p>
+    <p>Parzellenstr. 94</p>
+    <p>03046 Cottbus</p>
+  </address>
+
+  <h2 class={heading}>Zuständige Aufsichtsbehörde</h2>
+  <address class="not-italic">
+    <p>Kassenzahnärztliche Vereinigung Land Brandenburg KdöR</p>
+    <p>Helene-Lange-Str. 4–5</p>
+    <p>14469 Potsdam</p>
+  </address>
+
+  <h2 class={heading}>Berufsrechtliche Regelungen</h2>
+  <ul class="list-disc space-y-2 pl-6">
+    {rules.map((rule) => (
+      <li>
+        <a href={rule.href} class={link}>
+          {rule.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <h2 class={heading}>Verbraucherstreitbeilegung</h2>
+  <p>
+    Wir nehmen nicht an Streitbeilegungsverfahren vor einer
+    Verbraucherschlichtungsstelle teil.
+  </p>
+</SimplePage>
