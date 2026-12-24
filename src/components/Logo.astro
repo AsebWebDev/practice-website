@@ -1,6 +1,4 @@
 ---
-import { sitePath } from '../lib/paths.ts';
-
 interface Props {
   class?: string;
 }
@@ -11,7 +9,7 @@ const { class: className } = Astro.props;
 <!-- The practice's mark: a tooth whose outline becomes a smile. The name
      next to it is real text, so the image itself is decorative. -->
 <img
-  src={sitePath('logo-mark.svg')}
+  src="/logo-mark.svg"
   alt=""
   width="424"
   height="304"

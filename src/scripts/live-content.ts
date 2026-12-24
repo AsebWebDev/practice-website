@@ -24,7 +24,7 @@ async function fetchContent(): Promise<LiveContent | undefined> {
     const body: unknown = await response.json();
     return isLiveContent(body) ? body : undefined;
   } catch {
-    // Offline, timed out, or a host without the API such as the preview.
+    // Offline, timed out, or a host without the API.
     return undefined;
   }
 }
