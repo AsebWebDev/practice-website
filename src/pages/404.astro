@@ -3,7 +3,7 @@ import SimplePage from '../components/SimplePage.astro';
 import { sitePath } from '../lib/paths.ts';
 ---
 
-<SimplePage title="Seite nicht gefunden">
+<SimplePage title="Seite nicht gefunden" hidden>
   <p>Diese Seite gibt es nicht, oder nicht mehr.</p>
   <p>
     <a href={sitePath('')} class="text-accent-strong underline">

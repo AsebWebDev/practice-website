@@ -2,9 +2,9 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  // The same build runs on different hosts: the preview lives in a
-  // sub-folder of GitHub Pages, the final site at the root of its own
-  // domain. The deploy workflow sets both values; locally they stay unset.
+  // The public address of the site, for canonical links; set by the deploy
+  // workflow and unset locally. BASE_PATH is for hosts that serve the site
+  // from a sub-folder.
   site: process.env.SITE_URL,
   base: process.env.BASE_PATH ?? '/',
   build: {

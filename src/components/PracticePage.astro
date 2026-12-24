@@ -3,6 +3,7 @@ import { practice } from '../content';
 import '../styles/global.css';
 import About from './About.astro';
 import Button from './Button.astro';
+import Canonical from './Canonical.astro';
 import Contact from './Contact.astro';
 import Favicon from './Favicon.astro';
 import Logo from './Logo.astro';
@@ -21,7 +22,7 @@ const description = `${practice.name} in ${practice.address.city}: Öffnungszeit
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{practice.name}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />
+    <Canonical />
     <Favicon />
   </head>
   <body>

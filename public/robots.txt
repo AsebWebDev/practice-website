@@ -1,3 +1,4 @@
-# Draft site: nothing here should appear in search results.
+# Every page may appear in search results. The editing page keeps itself
+# out with a noindex tag and needs a sign-in anyway.
 User-agent: *
-Disallow: /
+Disallow:
