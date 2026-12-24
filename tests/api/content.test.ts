@@ -76,12 +76,12 @@ const newNotices = [
 
 const valid = { openingHours: newHours, notices: newNotices, version: {} };
 
-describe('reading', () => {
-  const noStore = {
-    'cache-control': 'no-store',
-    'x-content-type-options': 'nosniff',
-  };
+const noStore = {
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
+};
 
+describe('reading', () => {
   test('answers with no hours and no notices when nothing is stored', async () => {
     const response = await getContent(new MemoryStore(), log);
 
@@ -347,4 +347,22 @@ describe('saving', () => {
 
     expect(response.status).toBe(503);
   });
+});
+
+// Static Web Apps adds no global headers to API answers, so each answer
+// sets them itself.
+test.each([
+  ['signed out', request(valid)],
+  ['without the editor role', request(valid, principal([]))],
+  ['from another site', request(valid, principal(['editor']), 'cross-site')],
+  ['with broken JSON', request('{', principal(['editor']))],
+  [
+    'with invalid content',
+    request({ ...valid, notices: 1 }, principal(['editor'])),
+  ],
+  ['that succeeds', request(valid, principal(['editor']))],
+])('a save %s is answered with nosniff and no-store', async (_name, req) => {
+  const response = await saveContent(req, new MemoryStore(), log);
+
+  expect(response.headers).toEqual(noStore);
 });

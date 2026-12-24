@@ -23,7 +23,6 @@ export type Log = { error(...args: unknown[]): void };
 // A full week of hours and a long list of notices stay well below this.
 const maxBodyBytes = 64 * 1024;
 
-// Static Web Apps does not add its global headers to API responses.
 /**
  * What the editing page sends: the content plus the version it started
  * from, so a save can be refused when someone else saved in between.
@@ -35,6 +34,7 @@ const saveRequestSchema = editableContentSchema.extend({
   }),
 });
 
+// Static Web Apps does not add its global headers to API responses.
 const noStore = {
   'cache-control': 'no-store',
   'x-content-type-options': 'nosniff',
@@ -117,30 +117,54 @@ export async function saveContent(
   const principal = readPrincipal(request.headers);
 
   if (!principal) {
-    return { status: 401, jsonBody: { error: 'Not signed in.' } };
+    return {
+      status: 401,
+      jsonBody: { error: 'Not signed in.' },
+      headers: noStore,
+    };
   }
   if (!isEditor(principal)) {
-    return { status: 403, jsonBody: { error: 'Not allowed to edit.' } };
+    return {
+      status: 403,
+      jsonBody: { error: 'Not allowed to edit.' },
+      headers: noStore,
+    };
   }
   if (isCrossSite(request)) {
-    return { status: 403, jsonBody: { error: 'Request from another site.' } };
+    return {
+      status: 403,
+      jsonBody: { error: 'Request from another site.' },
+      headers: noStore,
+    };
   }
   if (!store) {
     log.error('CONTENT_STORAGE is not set, so nothing can be saved');
-    return { status: 503, jsonBody: { error: 'Saving is not set up.' } };
+    return {
+      status: 503,
+      jsonBody: { error: 'Saving is not set up.' },
+      headers: noStore,
+    };
   }
 
   const body = await request.text();
 
   if (Buffer.byteLength(body, 'utf8') > maxBodyBytes) {
-    return { status: 413, jsonBody: { error: 'Too much data.' } };
+    return {
+      status: 413,
+      jsonBody: { error: 'Too much data.' },
+      headers: noStore,
+    };
   }
 
   let data: unknown;
   try {
     data = JSON.parse(body);
   } catch {
-    return { status: 400, jsonBody: { error: 'Not valid JSON.' } };
+    return {
+      status: 400,
+      jsonBody: { error: 'Not valid JSON.' },
+      headers: noStore,
+    };
   }
 
   const parsed = saveRequestSchema.safeParse(data);
@@ -155,6 +179,7 @@ export async function saveContent(
           message: issue.message,
         })),
       },
+      headers: noStore,
     };
   }
 
@@ -168,10 +193,15 @@ export async function saveContent(
       return {
         status: 409,
         jsonBody: { error: 'Someone else saved in the meantime.' },
+        headers: noStore,
       };
     }
     log.error('Writing the content store failed', error);
-    return { status: 502, jsonBody: { error: 'Saving failed.' } };
+    return {
+      status: 502,
+      jsonBody: { error: 'Saving failed.' },
+      headers: noStore,
+    };
   }
 
   return {
