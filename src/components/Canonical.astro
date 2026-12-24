@@ -1,0 +1,8 @@
+---
+// The site answers under its Azure address as well as the practice's
+// domain; this tells search engines which address to list. The deploy
+// workflow sets the domain as the site URL; local builds have none.
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+
+{canonical && <link rel="canonical" href={canonical.href} />}

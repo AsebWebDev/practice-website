@@ -1,13 +1,16 @@
 ---
+import Canonical from './Canonical.astro';
 import Favicon from './Favicon.astro';
 import { practice } from '../content';
 import '../styles/global.css';
 
 interface Props {
   title: string;
+  /** For pages that only make sense as an answer to an error. */
+  hidden?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, hidden = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -16,7 +19,11 @@ const { title } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}: {practice.name}</title>
-    <meta name="robots" content="noindex, nofollow" />
+    {hidden ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <Canonical />
+    )}
     <Favicon />
   </head>
   <body>
