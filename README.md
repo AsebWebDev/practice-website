@@ -13,14 +13,16 @@ This repository is public. `pnpm install` enables a pre-commit hook (the `prepar
 
 ## Checks
 
-The same five commands run in CI:
+CI runs these commands:
 
 ```bash
+pnpm check:sensitive
 pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm test:e2e     # Playwright with axe against the built site; needs `pnpm exec playwright install chromium` once
 ```
 
 `pnpm build` builds the site into `dist/`, fails if a page contains inline scripts or styles (they would break the Content-Security-Policy), and bundles each function into `api/dist/`.
@@ -35,7 +37,7 @@ cp api/local.settings.example.json api/local.settings.json
 swa start dist --api-location api
 ```
 
-The site is then at http://localhost:4280. Sign in with a made-up user at http://localhost:4280/.auth/login/aad.
+The site is then at http://localhost:4280. Sign in with a made-up user at http://localhost:4280/.auth/login/aad and give it the role `editor` to open `/pflege/`.
 
 [Azurite](https://github.com/Azure/Azurite) stands in for Azure Table Storage:
 
