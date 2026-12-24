@@ -1,6 +1,10 @@
 output "site_url" {
-  description = "Where the site answers until a custom domain is set up."
+  description = "Where the site answers, also after a custom domain is set up."
   value       = "https://${azurerm_static_web_app.site.default_host_name}"
+}
+
+output "custom_domain_url" {
+  value = var.custom_domain == null ? null : "https://${var.custom_domain}"
 }
 
 output "static_web_app_name" {
