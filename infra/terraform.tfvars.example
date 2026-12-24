@@ -3,3 +3,4 @@ subscription_id     = "00000000-0000-0000-0000-000000000000"
 environment         = "test"
 budget_alert_emails = ["name@example.com"]
 budget_start_date   = "2026-11-01"
+# custom_domain     = "www.example.de"

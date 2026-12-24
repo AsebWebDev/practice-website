@@ -88,3 +88,13 @@ resource "azurerm_consumption_budget_resource_group" "site" {
     contact_emails = var.budget_alert_emails
   }
 }
+
+# Only the www name points at the site: a CNAME is not allowed on the bare
+# domain, so the bare domain forwards to www at the registrar.
+resource "azurerm_static_web_app_custom_domain" "site" {
+  count = var.custom_domain == null ? 0 : 1
+
+  static_web_app_id = azurerm_static_web_app.site.id
+  domain_name       = var.custom_domain
+  validation_type   = "cname-delegation"
+}

@@ -1,6 +1,6 @@
 # Practice website
 
-Website for a dental practice: a static [Astro](https://astro.build) site with a few Azure Functions behind `/api`, hosted on Azure Static Web Apps. The current deployment is a draft preview with invented details.
+Website for a dental practice: a static [Astro](https://astro.build) site with a few Azure Functions behind `/api`, hosted on Azure Static Web Apps.
 
 ## Requirements
 
@@ -71,6 +71,8 @@ terraform apply site.tfplan
 Plan again right before every apply. The state lives in a storage account in the practice's subscription (with versioning), created once by hand, because the storage for the state cannot be described in the state it holds. It contains the storage key and the deployment token, so it never goes into the repository. The budget amount is a variable (`budget_amount`).
 
 Static Web Apps exists in few regions, and West Europe only accepts tenants that are new to it after a request to Microsoft support. `static_web_app_location` can point elsewhere until that is settled.
+
+The practice's own domain is set with `custom_domain` (the `www` name). Set its CNAME to the Static Web App's default host name at the registrar first: Azure checks it when the domain is added, then issues the certificate itself. The bare domain cannot carry a CNAME, so the registrar forwards it to `www`.
 
 ## Deploying
 

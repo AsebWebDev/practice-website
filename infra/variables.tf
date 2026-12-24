@@ -51,3 +51,9 @@ variable "budget_start_date" {
     error_message = "Use the first day of a month, such as 2026-11-01."
   }
 }
+
+variable "custom_domain" {
+  description = "The practice's own address for the site, such as www.example.de, or null for none yet. Its DNS must already have a CNAME to the Static Web App's default host name, because Azure checks it when the domain is added."
+  type        = string
+  default     = null
+}
